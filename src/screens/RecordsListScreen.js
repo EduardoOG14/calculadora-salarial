@@ -8,7 +8,7 @@ import {
   Alert,
   Share,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { COLORS, SHADOWS } from '../constants/theme';
 import {
   MONTH_NAMES,
   calculateSalary,
@@ -62,92 +62,101 @@ export default function RecordsListScreen({
 
   return (
     <View style={styles.container}>
-      {/* 1. Encabezado */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Resumen del Mes</Text>
-          <Text style={styles.subtitle}>
-            {MONTH_NAMES[month]} {year} • {items.length} día(s) con guardia
-          </Text>
-        </View>
+      {/* 1. Encabezado Royal Indigo estilo Receipt / Statistic de Figma */}
+      <View style={styles.heroHeader}>
+        <View style={styles.glowOrb} />
 
-        {items.length > 0 && (
-          <TouchableOpacity
-            style={styles.clearBtn}
-            onPress={handleClear}
-            activeOpacity={0.7}
-          >
-            <MaterialCommunityIcons name="trash-can-outline" size={20} color="#EF4444" />
-          </TouchableOpacity>
-        )}
+        <View style={styles.headerRow}>
+          <View>
+            <Text style={styles.title}>Resumen del Mes</Text>
+            <Text style={styles.subtitle}>
+              {MONTH_NAMES[month]} {year} • {items.length} día(s) con guardia
+            </Text>
+          </View>
+
+          {items.length > 0 && (
+            <TouchableOpacity
+              style={styles.clearBtn}
+              onPress={handleClear}
+              activeOpacity={0.75}
+            >
+              <MaterialCommunityIcons name="trash-can-outline" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
-      {/* 2. Botón Gigante de WhatsApp (Imposible perderse) */}
+      {/* 2. Tarjeta Flotante con Tarjetas Dual-Gradient estilo Statistic de Figma */}
+      <View style={styles.receiptCard}>
+        <View style={styles.statCardsRow}>
+          {/* Tarjeta Midnight Indigo: Pago Día 1 */}
+          <View style={[styles.statCard, styles.statCardMidnight]}>
+            <View style={styles.statIconCircle}>
+              <MaterialCommunityIcons name="arrow-down" size={16} color={COLORS.brandMidnight} />
+            </View>
+            <Text style={styles.statCardLabel}>PAGO DÍA 1 ({calculation.firstCutPercent}%)</Text>
+            <Text style={styles.statCardUSD}>{formatUSD(calculation.firstCutTotal)}</Text>
+            {bcvRate > 0 && (
+              <Text style={styles.statCardVES}>{formatVES(calculation.firstCutTotal * bcvRate)}</Text>
+            )}
+          </View>
+
+          {/* Tarjeta Electric Purple: Pago Día 15 */}
+          <View style={[styles.statCard, styles.statCardViolet]}>
+            <View style={styles.statIconCircle}>
+              <MaterialCommunityIcons name="calendar-check" size={15} color={COLORS.primary} />
+            </View>
+            <Text style={styles.statCardLabel}>PAGO DÍA 15 ({calculation.secondCutPercent}%)</Text>
+            <Text style={styles.statCardUSD}>{formatUSD(calculation.secondCutTotal)}</Text>
+            {bcvRate > 0 && (
+              <Text style={styles.statCardVES}>{formatVES(calculation.secondCutTotal * bcvRate)}</Text>
+            )}
+          </View>
+        </View>
+
+        {/* Fila Total del Mes */}
+        <View style={styles.totalRow}>
+          <Text style={styles.totalLabel}>TOTAL DEL MES</Text>
+          <View style={styles.totalRight}>
+            <Text style={styles.totalUSD}>{formatUSD(calculation.grandTotal)}</Text>
+            {bcvRate > 0 && (
+              <Text style={styles.totalVES}>{formatVES(calculation.grandTotal * bcvRate)}</Text>
+            )}
+          </View>
+        </View>
+      </View>
+
+      {/* 3. Botón Prominente para Compartir por WhatsApp */}
       <TouchableOpacity
         style={styles.whatsAppBtn}
         onPress={handleShareWhatsApp}
-        activeOpacity={0.8}
+        activeOpacity={0.85}
       >
-        <MaterialCommunityIcons name="whatsapp" size={26} color="#FFFFFF" />
+        <View style={styles.whatsAppIconCircle}>
+          <MaterialCommunityIcons name="whatsapp" size={22} color="#16A34A" />
+        </View>
         <View style={styles.whatsAppTextCol}>
           <Text style={styles.whatsAppTitle}>Enviar Reporte por WhatsApp</Text>
-          <Text style={styles.whatsAppSub}>Envía el cálculo quincenal a tu supervisor</Text>
+          <Text style={styles.whatsAppSub}>Envía el cálculo quincenal con 1 toque</Text>
         </View>
         <MaterialCommunityIcons name="arrow-right" size={20} color="#FFFFFF" />
       </TouchableOpacity>
 
-      {/* 3. Barra Resumen de Quincenas */}
-      <View style={styles.summaryBar}>
-        <View style={styles.summaryCol}>
-          <Text style={styles.summaryLabel}>DÍA 1</Text>
-          <Text style={[styles.summaryUSD, { color: '#10B981' }]}>
-            {formatUSD(calculation.firstCutTotal)}
-          </Text>
-          {bcvRate > 0 && (
-            <Text style={styles.summaryVES}>{formatVES(calculation.firstCutTotal * bcvRate)}</Text>
-          )}
-        </View>
-
-        <View style={styles.summaryDivider} />
-
-        <View style={styles.summaryCol}>
-          <Text style={styles.summaryLabel}>DÍA 15</Text>
-          <Text style={[styles.summaryUSD, { color: '#818CF8' }]}>
-            {formatUSD(calculation.secondCutTotal)}
-          </Text>
-          {bcvRate > 0 && (
-            <Text style={styles.summaryVES}>{formatVES(calculation.secondCutTotal * bcvRate)}</Text>
-          )}
-        </View>
-
-        <View style={styles.summaryDivider} />
-
-        <View style={styles.summaryCol}>
-          <Text style={styles.summaryLabel}>TOTAL MES</Text>
-          <Text style={[styles.summaryUSD, { color: '#FFFFFF' }]}>
-            {formatUSD(calculation.grandTotal)}
-          </Text>
-          {bcvRate > 0 && (
-            <Text style={[styles.summaryVES, { color: '#34D399' }]}>
-              {formatVES(calculation.grandTotal * bcvRate)}
-            </Text>
-          )}
-        </View>
-      </View>
-
       {/* 4. Lista de Días */}
       {items.length === 0 ? (
         <View style={styles.emptyBox}>
-          <Text style={styles.emptyEmoji}>📅</Text>
+          <View style={styles.emptyIconCircle}>
+            <Text style={styles.emptyEmoji}>📅</Text>
+          </View>
           <Text style={styles.emptyTitle}>Sin guardias este mes</Text>
           <Text style={styles.emptySub}>
-            Toca el botón abajo para ir al Calendario y marcar tus días con 1 toque.
+            Toca los días en Inicio para marcar tus guardias con 1 toque.
           </Text>
           {onSelectDay && (
             <TouchableOpacity
               style={styles.goToCalendarBtn}
               onPress={() => onSelectDay(1)}
-              activeOpacity={0.8}
+              activeOpacity={0.85}
             >
               <Text style={styles.goToCalendarText}>Ir al Calendario</Text>
             </TouchableOpacity>
@@ -163,7 +172,7 @@ export default function RecordsListScreen({
             <TouchableOpacity
               style={styles.dayCard}
               onPress={() => setEditingDay(item.day)}
-              activeOpacity={0.7}
+              activeOpacity={0.75}
             >
               {/* Círculo con el número del día */}
               <View style={styles.dayCircle}>
@@ -176,40 +185,40 @@ export default function RecordsListScreen({
 
                 <View style={styles.tagsRow}>
                   {item.isGuardia && (
-                    <View style={[styles.tagPill, { backgroundColor: 'rgba(56, 189, 248, 0.15)' }]}>
-                      <Text style={[styles.tagText, { color: '#38BDF8' }]}>
+                    <View style={[styles.tagPill, { backgroundColor: COLORS.guardiaBg }]}>
+                      <Text style={[styles.tagText, { color: COLORS.guardia }]}>
                         🛡️ {settings?.guardDutyName || 'Regular'}
                       </Text>
                     </View>
                   )}
 
                   {item.isGuardiaCompleta && (
-                    <View style={[styles.tagPill, { backgroundColor: 'rgba(168, 85, 247, 0.15)' }]}>
-                      <Text style={[styles.tagText, { color: '#A855F7' }]}>
+                    <View style={[styles.tagPill, { backgroundColor: COLORS.guardiaCompletaBg }]}>
+                      <Text style={[styles.tagText, { color: COLORS.guardiaCompleta }]}>
                         ⭐ {settings?.fullGuardDutyName || 'Completa'}
                       </Text>
                     </View>
                   )}
 
                   {item.isSpecialPay && (
-                    <View style={[styles.tagPill, { backgroundColor: 'rgba(251, 146, 60, 0.15)' }]}>
-                      <Text style={[styles.tagText, { color: '#FB923C' }]}>
+                    <View style={[styles.tagPill, { backgroundColor: COLORS.specialBg }]}>
+                      <Text style={[styles.tagText, { color: COLORS.special }]}>
                         ✨ {settings?.specialPayName || 'Especial'}
                       </Text>
                     </View>
                   )}
 
                   {item.overtimeHours > 0 && (
-                    <View style={[styles.tagPill, { backgroundColor: 'rgba(251, 191, 36, 0.15)' }]}>
-                      <Text style={[styles.tagText, { color: '#FBBF24' }]}>
+                    <View style={[styles.tagPill, { backgroundColor: COLORS.overtimeBg }]}>
+                      <Text style={[styles.tagText, { color: COLORS.overtime }]}>
                         ⏱️ +{item.overtimeHours}h
                       </Text>
                     </View>
                   )}
 
                   {item.isWeekend && (
-                    <View style={[styles.tagPill, { backgroundColor: 'rgba(244, 114, 182, 0.15)' }]}>
-                      <Text style={[styles.tagText, { color: '#F472B6' }]}>
+                    <View style={[styles.tagPill, { backgroundColor: COLORS.weekendBg }]}>
+                      <Text style={[styles.tagText, { color: COLORS.weekend }]}>
                         🏖️ Finde
                       </Text>
                     </View>
@@ -257,136 +266,207 @@ export default function RecordsListScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#090D16',
+    backgroundColor: COLORS.background,
   },
-  header: {
+  heroHeader: {
+    backgroundColor: COLORS.brandDeep,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 44,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  glowOrb: {
+    position: 'absolute',
+    top: -40,
+    right: -25,
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: COLORS.brandMid,
+    opacity: 0.45,
+  },
+  headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 8,
   },
   title: {
     fontSize: 22,
     fontWeight: '900',
     color: '#FFFFFF',
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
   },
   subtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: 'rgba(255, 255, 255, 0.72)',
     marginTop: 2,
     fontWeight: '600',
   },
   clearBtn: {
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    padding: 8,
-    borderRadius: 12,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  receiptCard: {
+    backgroundColor: COLORS.surface,
+    marginHorizontal: 16,
+    marginTop: -28,
+    padding: 14,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    ...SHADOWS.floating,
+  },
+  statCardsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  statCard: {
+    flex: 1,
+    borderRadius: 18,
+    padding: 14,
+  },
+  statCardMidnight: {
+    backgroundColor: COLORS.brandMidnight,
+  },
+  statCardViolet: {
+    backgroundColor: COLORS.primary,
+  },
+  statIconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  statCardLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: 'rgba(255, 255, 255, 0.78)',
+    letterSpacing: 0.3,
+  },
+  statCardUSD: {
+    fontSize: 19,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    marginTop: 2,
+    letterSpacing: -0.4,
+  },
+  statCardVES: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.78)',
+    marginTop: 2,
+  },
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  totalLabel: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: COLORS.textSecondary,
+    letterSpacing: 0.5,
+  },
+  totalRight: {
+    alignItems: 'flex-end',
+  },
+  totalUSD: {
+    fontSize: 17,
+    fontWeight: '900',
+    color: COLORS.text,
+  },
+  totalVES: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.success,
   },
   whatsAppBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#16A34A',
     marginHorizontal: 16,
-    marginVertical: 10,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    marginTop: 12,
+    marginBottom: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
     borderRadius: 18,
     gap: 12,
-    elevation: 4,
+    ...SHADOWS.card,
+  },
+  whatsAppIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   whatsAppTextCol: {
     flex: 1,
   },
   whatsAppTitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '900',
     color: '#FFFFFF',
   },
   whatsAppSub: {
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.85)',
-    fontWeight: '500',
-    marginTop: 2,
-  },
-  summaryBar: {
-    flexDirection: 'row',
-    backgroundColor: '#111827',
-    marginHorizontal: 16,
-    marginVertical: 6,
-    paddingVertical: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-  },
-  summaryCol: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  summaryDivider: {
-    width: 1,
-    height: 32,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  summaryLabel: {
-    fontSize: 9,
-    fontWeight: '900',
-    color: '#64748B',
-    letterSpacing: 0.5,
-  },
-  summaryUSD: {
-    fontSize: 15,
-    fontWeight: '900',
-    marginTop: 2,
-  },
-  summaryVES: {
-    fontSize: 10,
-    color: '#94A3B8',
-    marginTop: 2,
+    color: 'rgba(255, 255, 255, 0.86)',
     fontWeight: '600',
+    marginTop: 1,
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 30,
+    paddingTop: 6,
+    paddingBottom: 28,
     gap: 8,
   },
   dayCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#111827',
-    padding: 12,
-    borderRadius: 16,
+    backgroundColor: COLORS.surface,
+    padding: 13,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: COLORS.border,
     justifyContent: 'space-between',
+    ...SHADOWS.card,
   },
   dayCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#1E293B',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.primaryBg,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   dayCircleText: {
     fontSize: 15,
     fontWeight: '900',
-    color: '#10B981',
+    color: COLORS.primary,
   },
   dayInfo: {
     flex: 1,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
   },
   dayOfWeekText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: COLORS.text,
     marginBottom: 4,
   },
   tagsRow: {
@@ -395,32 +475,32 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   tagPill: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 8,
   },
   tagText: {
     fontSize: 10,
     fontWeight: '800',
   },
   notesText: {
-    fontSize: 10,
-    color: '#FBBF24',
+    fontSize: 11,
+    color: COLORS.overtime,
     marginTop: 4,
     fontStyle: 'italic',
   },
   dayAmountCol: {
     alignItems: 'flex-end',
-    minWidth: 70,
+    minWidth: 74,
   },
   dayUSD: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#10B981',
+    color: COLORS.success,
   },
   dayVES: {
     fontSize: 10,
-    color: '#94A3B8',
+    color: COLORS.textSecondary,
     marginTop: 2,
     fontWeight: '600',
   },
@@ -428,35 +508,44 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 30,
-    paddingBottom: 40,
+    paddingHorizontal: 32,
+    paddingBottom: 32,
+  },
+  emptyIconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: COLORS.primaryBg,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 14,
   },
   emptyEmoji: {
-    fontSize: 48,
-    marginBottom: 12,
+    fontSize: 34,
   },
   emptyTitle: {
     fontSize: 17,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: COLORS.text,
   },
   emptySub: {
     fontSize: 12,
-    color: '#64748B',
+    color: COLORS.textSecondary,
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 18,
   },
   goToCalendarBtn: {
-    backgroundColor: '#10B981',
-    paddingHorizontal: 20,
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 22,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: 16,
     marginTop: 18,
+    ...SHADOWS.purpleGlow,
   },
   goToCalendarText: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#090D16',
+    color: '#FFFFFF',
   },
 });

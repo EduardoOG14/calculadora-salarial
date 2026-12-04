@@ -7,7 +7,7 @@ import {
   ScrollView,
   Vibration,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { COLORS, SHADOWS } from '../constants/theme';
 import {
   MONTH_NAMES,
   getDaysInMonth,
@@ -31,12 +31,12 @@ export default function CalendarView({
   onClearMonth,
 }) {
   // Pincel activo seleccionado:
-  // 'guardia' | 'guardiaCompleta' | 'weekend' | 'overtime' | 'eraser'
+  // 'guardia' | 'guardiaCompleta' | 'special' | 'weekend' | 'overtime' | 'eraser'
   const [activeBrush, setActiveBrush] = useState('guardia');
 
   const totalDays = getDaysInMonth(year, month);
   const firstDayDate = new Date(year, month, 1);
-  const firstDayOfWeek = (firstDayDate.getDay() + 6) % 7; // Convertir para que 0 sea Lunes
+  const firstDayOfWeek = (firstDayDate.getDay() + 6) % 7;
 
   // Celdas del calendario
   const cells = [];
@@ -69,7 +69,6 @@ export default function CalendarView({
   const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
   const currentDay = isCurrentMonth ? today.getDate() : -1;
 
-  // Tocar un día aplica el pincel seleccionado directamente
   const handleDayPress = (day) => {
     try {
       Vibration.vibrate(25);
@@ -80,7 +79,6 @@ export default function CalendarView({
     }
   };
 
-  // Mantener presionado abre el detalle (para notas o tarifa personalizada)
   const handleDayLongPress = (day) => {
     try {
       Vibration.vibrate(40);
@@ -130,12 +128,57 @@ export default function CalendarView({
     }
   };
 
+  const brushTools = [
+    {
+      id: 'guardia',
+      emoji: '🛡️',
+      label: settings?.guardDutyName || 'Regular',
+      bg: COLORS.guardiaBg,
+      accent: COLORS.guardia,
+    },
+    {
+      id: 'guardiaCompleta',
+      emoji: '⭐',
+      label: settings?.fullGuardDutyName || 'Completa',
+      bg: COLORS.guardiaCompletaBg,
+      accent: COLORS.guardiaCompleta,
+    },
+    {
+      id: 'special',
+      emoji: '✨',
+      label: settings?.specialPayName || 'Especial',
+      bg: COLORS.specialBg,
+      accent: COLORS.special,
+    },
+    {
+      id: 'weekend',
+      emoji: '🏖️',
+      label: settings?.weekendName || 'Finde',
+      bg: COLORS.weekendBg,
+      accent: COLORS.weekend,
+    },
+    {
+      id: 'overtime',
+      emoji: '⏱️',
+      label: '+1h Extra',
+      bg: COLORS.overtimeBg,
+      accent: COLORS.overtime,
+    },
+    {
+      id: 'eraser',
+      emoji: '🧹',
+      label: 'Borrar',
+      bg: COLORS.dangerBg,
+      accent: COLORS.danger,
+    },
+  ];
+
   return (
     <View style={styles.container}>
       {/* 1. Selector de Mes */}
       <View style={styles.headerRow}>
         <TouchableOpacity style={styles.arrowBtn} onPress={onPrevMonth} activeOpacity={0.7}>
-          <MaterialCommunityIcons name="chevron-left" size={26} color="#FFFFFF" />
+          <MaterialCommunityIcons name="chevron-left" size={24} color={COLORS.text} />
         </TouchableOpacity>
 
         <Text style={styles.headerTitle}>
@@ -143,28 +186,28 @@ export default function CalendarView({
         </Text>
 
         <TouchableOpacity style={styles.arrowBtn} onPress={onNextMonth} activeOpacity={0.7}>
-          <MaterialCommunityIcons name="chevron-right" size={26} color="#FFFFFF" />
+          <MaterialCommunityIcons name="chevron-right" size={24} color={COLORS.text} />
         </TouchableOpacity>
       </View>
 
-      {/* 2. Atajos rápidos esenciales (Solo 2 botones grandes y claros) */}
+      {/* 2. Atajos rápidos en píldoras pastel */}
       <View style={styles.presetRow}>
         <TouchableOpacity
           style={[styles.presetBtn, styles.presetWeekend]}
           onPress={handleBatchWeekends}
-          activeOpacity={0.7}
+          activeOpacity={0.75}
         >
           <Text style={styles.presetEmoji}>🏖️</Text>
-          <Text style={[styles.presetText, { color: '#F472B6' }]}>Fines de semana</Text>
+          <Text style={[styles.presetText, { color: COLORS.weekend }]}>Fines de semana</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.presetBtn, styles.presetWorkweek]}
           onPress={handleBatchWorkDays}
-          activeOpacity={0.7}
+          activeOpacity={0.75}
         >
           <Text style={styles.presetEmoji}>💼</Text>
-          <Text style={[styles.presetText, { color: '#818CF8' }]}>Lunes a Viernes</Text>
+          <Text style={[styles.presetText, { color: COLORS.primary }]}>Lunes a Viernes</Text>
         </TouchableOpacity>
       </View>
 
@@ -194,7 +237,6 @@ export default function CalendarView({
           const hasWeekendMark = rec && rec.isWeekend && cell.isWeekend;
           const isToday = cell.day === currentDay;
 
-          // Color de fondo y borde según la actividad principal
           let cellStyle = styles.dayCellDefault;
           if (hasFullGuardia) cellStyle = styles.dayCellFullGuard;
           else if (hasGuardia) cellStyle = styles.dayCellGuard;
@@ -212,15 +254,20 @@ export default function CalendarView({
               ]}
               onPress={() => handleDayPress(cell.day)}
               onLongPress={() => handleDayLongPress(cell.day)}
-              activeOpacity={0.6}
+              activeOpacity={0.65}
               delayPressIn={0}
               delayLongPress={220}
             >
-              <Text style={[styles.dayNumber, cell.hasActivity && styles.dayNumberActive]}>
+              <Text
+                style={[
+                  styles.dayNumber,
+                  isToday && styles.dayNumberToday,
+                  cell.hasActivity && styles.dayNumberActive,
+                ]}
+              >
                 {cell.day}
               </Text>
 
-              {/* Insignia visual grande y clara */}
               <View style={styles.badgeBox}>
                 {hasFullGuardia ? (
                   <Text style={styles.iconBadgeText}>⭐</Text>
@@ -241,122 +288,52 @@ export default function CalendarView({
         })}
       </View>
 
-      {/* 5. Barra de Herramientas (Grandes, amigables e intuitivas) */}
+      {/* 5. Paleta de Herramientas con Mosaicos Pastel estilo Payment List de Figma */}
       <View style={styles.paletteContainer}>
-        <Text style={styles.paletteTitle}>ELIGE QUÉ QUIERES MARCAR (Y TOCA LOS DÍAS):</Text>
+        <Text style={styles.paletteTitle}>ELIGE QUÉ QUIERES MARCAR Y TOCA LOS DÍAS</Text>
 
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.paletteScroll}
         >
-          {/* 1. Guardia Regular */}
-          <TouchableOpacity
-            style={[
-              styles.brushBtn,
-              activeBrush === 'guardia' && styles.brushBtnActiveGuardia,
-            ]}
-            onPress={() => {
-              try { Vibration.vibrate(15); } catch (e) {}
-              setActiveBrush('guardia');
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.brushEmoji}>🛡️</Text>
-            <Text style={[styles.brushLabel, activeBrush === 'guardia' && styles.brushLabelActive]}>
-              {settings?.guardDutyName || 'Regular'}
-            </Text>
-          </TouchableOpacity>
-
-          {/* 2. Guardia Completa */}
-          <TouchableOpacity
-            style={[
-              styles.brushBtn,
-              activeBrush === 'guardiaCompleta' && styles.brushBtnActiveCompleta,
-            ]}
-            onPress={() => {
-              try { Vibration.vibrate(15); } catch (e) {}
-              setActiveBrush('guardiaCompleta');
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.brushEmoji}>⭐</Text>
-            <Text style={[styles.brushLabel, activeBrush === 'guardiaCompleta' && styles.brushLabelActive]}>
-              {settings?.fullGuardDutyName || 'Completa'}
-            </Text>
-          </TouchableOpacity>
-
-          {/* 3. Guardia Especial */}
-          <TouchableOpacity
-            style={[
-              styles.brushBtn,
-              activeBrush === 'special' && styles.brushBtnActiveSpecial,
-            ]}
-            onPress={() => {
-              try { Vibration.vibrate(15); } catch (e) {}
-              setActiveBrush('special');
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.brushEmoji}>✨</Text>
-            <Text style={[styles.brushLabel, activeBrush === 'special' && styles.brushLabelActive]}>
-              {settings?.specialPayName || 'Especial'}
-            </Text>
-          </TouchableOpacity>
-
-          {/* 4. Fin de Semana */}
-          <TouchableOpacity
-            style={[
-              styles.brushBtn,
-              activeBrush === 'weekend' && styles.brushBtnActiveWeekend,
-            ]}
-            onPress={() => {
-              try { Vibration.vibrate(15); } catch (e) {}
-              setActiveBrush('weekend');
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.brushEmoji}>🏖️</Text>
-            <Text style={[styles.brushLabel, activeBrush === 'weekend' && styles.brushLabelActive]}>
-              {settings?.weekendName || 'Finde'}
-            </Text>
-          </TouchableOpacity>
-
-          {/* 4. Horas Extras */}
-          <TouchableOpacity
-            style={[
-              styles.brushBtn,
-              activeBrush === 'overtime' && styles.brushBtnActiveOvertime,
-            ]}
-            onPress={() => {
-              try { Vibration.vibrate(15); } catch (e) {}
-              setActiveBrush('overtime');
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.brushEmoji}>⏱️</Text>
-            <Text style={[styles.brushLabel, activeBrush === 'overtime' && styles.brushLabelActive]}>
-              +1h Extra
-            </Text>
-          </TouchableOpacity>
-
-          {/* 5. Borrar */}
-          <TouchableOpacity
-            style={[
-              styles.brushBtn,
-              activeBrush === 'eraser' && styles.brushBtnActiveEraser,
-            ]}
-            onPress={() => {
-              try { Vibration.vibrate(15); } catch (e) {}
-              setActiveBrush('eraser');
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.brushEmoji}>🧹</Text>
-            <Text style={[styles.brushLabel, activeBrush === 'eraser' && styles.brushLabelActive]}>
-              Borrar
-            </Text>
-          </TouchableOpacity>
+          {brushTools.map((tool) => {
+            const isSelected = activeBrush === tool.id;
+            return (
+              <TouchableOpacity
+                key={tool.id}
+                style={styles.toolTileItem}
+                onPress={() => {
+                  try { Vibration.vibrate(15); } catch (e) {}
+                  setActiveBrush(tool.id);
+                }}
+                activeOpacity={0.75}
+              >
+                <View
+                  style={[
+                    styles.toolIconBox,
+                    { backgroundColor: tool.bg },
+                    isSelected && {
+                      borderColor: tool.accent,
+                      borderWidth: 2,
+                      transform: [{ scale: 1.04 }],
+                    },
+                  ]}
+                >
+                  <Text style={styles.toolEmoji}>{tool.emoji}</Text>
+                </View>
+                <Text
+                  style={[
+                    styles.toolLabel,
+                    isSelected && { color: tool.accent, fontWeight: '900' },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {tool.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
       </View>
     </View>
@@ -365,56 +342,55 @@ export default function CalendarView({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#111827',
+    backgroundColor: COLORS.surface,
     borderRadius: 22,
     marginHorizontal: 16,
     marginVertical: 8,
-    padding: 14,
+    padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: COLORS.border,
+    ...SHADOWS.card,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   arrowBtn: {
-    padding: 6,
-    backgroundColor: '#1E293B',
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: COLORS.surfaceLight,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitle: {
     fontSize: 17,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: COLORS.text,
     letterSpacing: -0.3,
   },
   presetRow: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 12,
+    gap: 10,
+    marginBottom: 14,
   },
   presetBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
     borderRadius: 14,
-    backgroundColor: '#1E293B',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
     gap: 6,
   },
   presetWeekend: {
-    backgroundColor: 'rgba(244, 114, 182, 0.08)',
-    borderColor: 'rgba(244, 114, 182, 0.25)',
+    backgroundColor: COLORS.weekendBg,
   },
   presetWorkweek: {
-    backgroundColor: 'rgba(99, 102, 241, 0.08)',
-    borderColor: 'rgba(99, 102, 241, 0.25)',
+    backgroundColor: COLORS.primaryBg,
   },
   presetEmoji: {
     fontSize: 14,
@@ -426,9 +402,9 @@ const styles = StyleSheet.create({
   weekdaysRow: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
-    paddingBottom: 6,
-    marginBottom: 6,
+    borderBottomColor: COLORS.border,
+    paddingBottom: 8,
+    marginBottom: 8,
   },
   weekdayCell: {
     flex: 1,
@@ -436,11 +412,11 @@ const styles = StyleSheet.create({
   },
   weekdayText: {
     fontSize: 12,
-    fontWeight: '900',
-    color: '#64748B',
+    fontWeight: '800',
+    color: COLORS.textMuted,
   },
   weekendHeader: {
-    color: '#F472B6',
+    color: COLORS.weekend,
   },
   grid: {
     flexDirection: 'row',
@@ -455,45 +431,49 @@ const styles = StyleSheet.create({
     height: 52,
     padding: 3,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 12,
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   dayCellDefault: {
-    backgroundColor: 'rgba(30, 41, 59, 0.4)',
-    borderColor: 'rgba(51, 65, 85, 0.5)',
+    backgroundColor: '#F9FAFC',
+    borderColor: '#FFFFFF',
   },
   dayCellWeekend: {
-    backgroundColor: 'rgba(244, 114, 182, 0.04)',
-    borderColor: 'rgba(244, 114, 182, 0.15)',
+    backgroundColor: '#FFF5F9',
+    borderColor: '#FFFFFF',
   },
   dayCellGuard: {
-    backgroundColor: 'rgba(56, 189, 248, 0.15)',
-    borderColor: '#38BDF8',
+    backgroundColor: COLORS.guardiaBg,
+    borderColor: '#7DD3FC',
   },
   dayCellFullGuard: {
-    backgroundColor: 'rgba(168, 85, 247, 0.18)',
-    borderColor: '#A855F7',
+    backgroundColor: COLORS.guardiaCompletaBg,
+    borderColor: '#C4B5FD',
   },
   dayCellSpecial: {
-    backgroundColor: 'rgba(251, 146, 60, 0.18)',
-    borderColor: '#FB923C',
+    backgroundColor: COLORS.specialBg,
+    borderColor: '#FDBA74',
   },
   dayCellWeekendMark: {
-    backgroundColor: 'rgba(244, 114, 182, 0.18)',
-    borderColor: '#F472B6',
+    backgroundColor: COLORS.weekendBg,
+    borderColor: '#F9A8D4',
   },
   dayCellToday: {
-    borderColor: '#6366F1',
+    borderColor: COLORS.primary,
     borderWidth: 2,
   },
   dayNumber: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#94A3B8',
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+  },
+  dayNumberToday: {
+    color: COLORS.primary,
+    fontWeight: '900',
   },
   dayNumberActive: {
-    color: '#FFFFFF',
+    color: COLORS.text,
     fontWeight: '900',
   },
   badgeBox: {
@@ -507,71 +487,48 @@ const styles = StyleSheet.create({
   overtimeText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#FBBF24',
+    color: COLORS.overtime,
   },
   paletteContainer: {
     marginTop: 14,
-    paddingTop: 10,
+    paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    borderTopColor: COLORS.border,
   },
   paletteTitle: {
     fontSize: 10,
-    fontWeight: '900',
-    color: '#64748B',
-    letterSpacing: 0.5,
-    marginBottom: 8,
+    fontWeight: '800',
+    color: COLORS.textMuted,
+    letterSpacing: 0.6,
+    marginBottom: 10,
   },
   paletteScroll: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 12,
     paddingVertical: 2,
+    paddingHorizontal: 2,
   },
-  brushBtn: {
-    flexDirection: 'row',
+  toolTileItem: {
     alignItems: 'center',
-    backgroundColor: '#1E293B',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 14,
+    width: 64,
+  },
+  toolIconBox: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderWidth: 1.5,
     borderColor: 'transparent',
-    gap: 6,
+    marginBottom: 5,
   },
-  brushBtnActiveGuardia: {
-    backgroundColor: 'rgba(56, 189, 248, 0.18)',
-    borderColor: '#38BDF8',
+  toolEmoji: {
+    fontSize: 20,
   },
-  brushBtnActiveCompleta: {
-    backgroundColor: 'rgba(168, 85, 247, 0.18)',
-    borderColor: '#A855F7',
-  },
-  brushBtnActiveSpecial: {
-    backgroundColor: 'rgba(251, 146, 60, 0.18)',
-    borderColor: '#FB923C',
-  },
-  brushBtnActiveWeekend: {
-    backgroundColor: 'rgba(244, 114, 182, 0.18)',
-    borderColor: '#F472B6',
-  },
-  brushBtnActiveOvertime: {
-    backgroundColor: 'rgba(251, 191, 36, 0.18)',
-    borderColor: '#FBBF24',
-  },
-  brushBtnActiveEraser: {
-    backgroundColor: 'rgba(239, 68, 68, 0.18)',
-    borderColor: '#EF4444',
-  },
-  brushEmoji: {
-    fontSize: 16,
-  },
-  brushLabel: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#94A3B8',
-  },
-  brushLabelActive: {
-    color: '#FFFFFF',
-    fontWeight: '900',
+  toolLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+    textAlign: 'center',
   },
 });

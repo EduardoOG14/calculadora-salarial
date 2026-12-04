@@ -11,7 +11,7 @@ import {
   BackHandler,
 } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
-import { COLORS, DEFAULT_SETTINGS } from './constants/theme';
+import { COLORS, DEFAULT_SETTINGS, SHADOWS } from './constants/theme';
 import {
   getSettings,
   saveSettings,
@@ -43,43 +43,40 @@ export default function App() {
   const [month, setMonth] = useState(today.getMonth());
   const [records, setRecords] = useState({});
 
-  // Configurar modo inmersivo en Android (ocultar botones del sistema y mostrar solo al deslizar)
+  // Configurar barra de navegación Android acorde al diseño claro de Figma
   useEffect(() => {
     if (Platform.OS === 'android') {
       try {
         NavigationBar.setVisibilityAsync('hidden');
         NavigationBar.setBehaviorAsync('overlay-swipe');
-        NavigationBar.setBackgroundColorAsync(COLORS.background);
-        NavigationBar.setButtonStyleAsync('light');
+        NavigationBar.setBackgroundColorAsync(COLORS.surface);
+        NavigationBar.setButtonStyleAsync('dark');
       } catch (e) {
-        console.log('Error configurando NavigationBar inmersivo:', e);
+        console.log('Error configurando NavigationBar:', e);
       }
     }
   }, []);
 
-  // Manejar el botón de atrás físico/gestual de Android para volver al menú anterior
+  // Manejar botón físico/gestual atrás de Android
   useEffect(() => {
     const onBackPress = () => {
-      // Si tenemos historial de pantallas previas visitadas
       if (tabHistory.length > 1) {
         setTabHistory((prev) => {
           const next = [...prev];
-          next.pop(); // Elimina la pestaña actual
+          next.pop();
           const targetTab = next[next.length - 1];
           setActiveTab(targetTab);
           return next;
         });
-        return true; // Previene salir de la aplicación
+        return true;
       }
 
-      // Si no hay historial pero estamos en otra pestaña que no es el inicio
       if (activeTab !== 'calculator') {
         setActiveTab('calculator');
         setTabHistory(['calculator']);
-        return true; // Previene salir de la aplicación
+        return true;
       }
 
-      // Si ya está en la pantalla principal (Calendario), permitimos la salida normal
       return false;
     };
 
@@ -90,7 +87,6 @@ export default function App() {
     return () => backHandler.remove();
   }, [tabHistory, activeTab]);
 
-  // Cambiar de menú/pestaña guardando el historial de navegación
   const handleSwitchTab = (tab) => {
     if (tab !== activeTab) {
       setTabHistory((prev) => [...prev, tab]);
@@ -98,7 +94,6 @@ export default function App() {
     }
   };
 
-  // Carga inicial de configuración, registros y tasa BCV
   useEffect(() => {
     async function init() {
       try {
@@ -107,11 +102,9 @@ export default function App() {
         const storedRecords = await getMonthRecords(year, month);
         setRecords(storedRecords);
 
-        // Cargar tasa BCV desde caché local inmediatamente
         const cachedBcv = await getCachedBcvRate();
         setBcvData(cachedBcv);
 
-        // Intentar actualizar la tasa en vivo desde la API oficial de BCV
         setBcvLoading(true);
         const liveBcv = await fetchLiveBcvRate();
         if (liveBcv && liveBcv.rate) {
@@ -148,7 +141,6 @@ export default function App() {
     }
   };
 
-  // Cargar registros al cambiar de mes o año
   const loadMonth = useCallback(async (y, m) => {
     try {
       const recs = await getMonthRecords(y, m);
@@ -215,18 +207,19 @@ export default function App() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={styles.loadingText}>Cargando calculadora salarial...</Text>
+        <StatusBar barStyle="light-content" backgroundColor={COLORS.brandDeep} />
+        <View style={styles.loadingIconCircle}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+        <Text style={styles.loadingText}>Cargando Calculadora Salarial...</Text>
       </View>
     );
   }
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.brandDeep} />
 
-      {/* Contenido principal según Tab activa */}
       <View style={styles.mainContainer}>
         {activeTab === 'calculator' && (
           <HomeScreen
@@ -271,67 +264,94 @@ export default function App() {
         )}
       </View>
 
-      {/* Barra de Navegación Inferior */}
-      <View style={styles.bottomNav}>
-        <TouchableOpacity
-          style={[styles.navItem, activeTab === 'calculator' && styles.navItemActive]}
-          onPress={() => handleSwitchTab('calculator')}
-          activeOpacity={0.8}
-        >
-          <MaterialCommunityIcons
-            name={activeTab === 'calculator' ? 'calendar-month' : 'calendar-month-outline'}
-            size={22}
-            color={activeTab === 'calculator' ? COLORS.primary : COLORS.textMuted}
-          />
-          <Text
-            style={[
-              styles.navItemText,
-              activeTab === 'calculator' && styles.navItemTextActive,
-            ]}
+      {/* Barra de Navegación Inferior estilo E-Wallet Figma */}
+      <View style={styles.bottomNavWrapper}>
+        <View style={styles.bottomNav}>
+          {/* Izquierda: Calendario */}
+          <TouchableOpacity
+            style={styles.navItem}
+            onPress={() => handleSwitchTab('calculator')}
+            activeOpacity={0.75}
           >
-            Calendario
-          </Text>
-        </TouchableOpacity>
+            <View
+              style={[
+                styles.navIconPill,
+                activeTab === 'calculator' && styles.navIconPillActive,
+              ]}
+            >
+              <MaterialCommunityIcons
+                name={activeTab === 'calculator' ? 'home-variant' : 'home-variant-outline'}
+                size={23}
+                color={activeTab === 'calculator' ? COLORS.primary : COLORS.textMuted}
+              />
+            </View>
+            <Text
+              style={[
+                styles.navItemText,
+                activeTab === 'calculator' && styles.navItemTextActive,
+              ]}
+            >
+              Inicio
+            </Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.navItem, activeTab === 'records' && styles.navItemActive]}
-          onPress={() => handleSwitchTab('records')}
-          activeOpacity={0.8}
-        >
-          <MaterialCommunityIcons
-            name={activeTab === 'records' ? 'clipboard-text' : 'clipboard-text-outline'}
-            size={22}
-            color={activeTab === 'records' ? COLORS.indigoLight : COLORS.textMuted}
-          />
-          <Text
-            style={[
-              styles.navItemText,
-              activeTab === 'records' && { color: COLORS.indigoLight, fontWeight: '700' },
-            ]}
+          {/* Centro: Resumen (Botón flotante elevado púrpura estilo Figma) */}
+          <TouchableOpacity
+            style={styles.centerNavItem}
+            onPress={() => handleSwitchTab('records')}
+            activeOpacity={0.85}
           >
-            Resumen
-          </Text>
-        </TouchableOpacity>
+            <View
+              style={[
+                styles.centerFab,
+                activeTab === 'records' ? styles.centerFabActive : styles.centerFabIdle,
+              ]}
+            >
+              <MaterialCommunityIcons
+                name="chart-bar"
+                size={25}
+                color="#FFFFFF"
+              />
+            </View>
+            <Text
+              style={[
+                styles.navItemText,
+                { marginTop: 4 },
+                activeTab === 'records' && styles.navItemTextActive,
+              ]}
+            >
+              Resumen
+            </Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.navItem, activeTab === 'settings' && styles.navItemActive]}
-          onPress={() => handleSwitchTab('settings')}
-          activeOpacity={0.8}
-        >
-          <MaterialCommunityIcons
-            name={activeTab === 'settings' ? 'cog' : 'cog-outline'}
-            size={22}
-            color={activeTab === 'settings' ? COLORS.primaryLight : COLORS.textMuted}
-          />
-          <Text
-            style={[
-              styles.navItemText,
-              activeTab === 'settings' && styles.navItemTextActive,
-            ]}
+          {/* Derecha: Ajustes */}
+          <TouchableOpacity
+            style={styles.navItem}
+            onPress={() => handleSwitchTab('settings')}
+            activeOpacity={0.75}
           >
-            Ajustes
-          </Text>
-        </TouchableOpacity>
+            <View
+              style={[
+                styles.navIconPill,
+                activeTab === 'settings' && styles.navIconPillActive,
+              ]}
+            >
+              <MaterialCommunityIcons
+                name={activeTab === 'settings' ? 'cog' : 'cog-outline'}
+                size={23}
+                color={activeTab === 'settings' ? COLORS.primary : COLORS.textMuted}
+              />
+            </View>
+            <Text
+              style={[
+                styles.navItemText,
+                activeTab === 'settings' && styles.navItemTextActive,
+              ]}
+            >
+              Ajustes
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -340,7 +360,7 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.brandDeep,
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
   },
   loadingContainer: {
@@ -349,43 +369,85 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  loadingIconCircle: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: COLORS.primaryBg,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   loadingText: {
     color: COLORS.textSecondary,
     fontSize: 14,
     marginTop: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   mainContainer: {
     flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  bottomNavWrapper: {
+    backgroundColor: COLORS.background,
   },
   bottomNav: {
     flexDirection: 'row',
     backgroundColor: COLORS.surface,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    paddingTop: 8,
+    paddingBottom: Platform.OS === 'ios' ? 22 : 10,
+    paddingHorizontal: 18,
+    justifyContent: 'space-around',
+    alignItems: 'flex-end',
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
-    paddingVertical: 8,
-    paddingBottom: Platform.OS === 'ios' ? 20 : 8,
-    justifyContent: 'space-around',
-    alignItems: 'center',
+    ...SHADOWS.floating,
   },
   navItem: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 4,
-    paddingHorizontal: 16,
-    borderRadius: 12,
+    paddingVertical: 2,
   },
-  navItemActive: {
-    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+  navIconPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    borderRadius: 14,
+  },
+  navIconPillActive: {
+    backgroundColor: COLORS.primaryBg,
+  },
+  centerNavItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -22,
+  },
+  centerFab: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    ...SHADOWS.purpleGlow,
+  },
+  centerFabActive: {
+    backgroundColor: COLORS.primaryDark,
+  },
+  centerFabIdle: {
+    backgroundColor: COLORS.primary,
   },
   navItemText: {
     color: COLORS.textMuted,
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
     marginTop: 3,
   },
   navItemTextActive: {
-    color: COLORS.primaryLight,
+    color: COLORS.primary,
     fontWeight: '800',
   },
 });

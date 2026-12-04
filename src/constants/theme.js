@@ -1,47 +1,84 @@
 export const COLORS = {
-  background: '#090D16',
-  surface: '#111827',
-  surfaceCard: '#111827',
-  surfaceLight: '#1E293B',
-  border: 'rgba(255, 255, 255, 0.08)',
-  borderLight: 'rgba(255, 255, 255, 0.15)',
+  // Fondos claros estilo E-Wallet Figma
+  background: '#F6F7FB',
+  surface: '#FFFFFF',
+  surfaceCard: '#FFFFFF',
+  surfaceLight: '#F1F2F8',
+  border: '#EEF0F5',
+  borderLight: '#E2E5EF',
 
-  primary: '#10B981',       // Verde esmeralda (Dinero / Total)
-  primaryLight: '#34D399',
-  primaryDark: '#059669',
-  primaryBg: 'rgba(16, 185, 129, 0.12)',
+  // Identidad Royal Indigo & Electric Purple (Figma E-Wallet)
+  brandDeep: '#240B52',       // Encabezado oscuro principal
+  brandMid: '#4B16B8',        // Degradado medio
+  brandMidnight: '#1E123A',   // Tarjeta oscura secundaria (Income / Día 15)
 
-  indigo: '#6366F1',        // Calendario y acentos
-  indigoLight: '#818CF8',
-  indigoBg: 'rgba(99, 102, 241, 0.15)',
+  primary: '#7028F5',         // Púrpura eléctrico (Botones principales y activo)
+  primaryLight: '#8B3DFF',
+  primaryDark: '#5417C8',
+  primaryBg: '#F3EEFF',       // Pastel violeta suave
 
-  guardia: '#38BDF8',       // Azul cielo brillante para guardia
-  guardiaDark: '#0284C7',
-  guardiaBg: 'rgba(56, 189, 248, 0.15)',
+  indigo: '#5417C8',
+  indigoLight: '#7028F5',
+  indigoBg: '#EEE9FE',
 
-  guardiaCompleta: '#A855F7', // Morado / Violeta brillante para guardia completa
-  guardiaCompletaDark: '#7E22CE',
-  guardiaCompletaBg: 'rgba(168, 85, 247, 0.15)',
+  // Tonos pastel suaves para mosaicos de guardias (estilo Payment List de Figma)
+  guardia: '#0284C7',
+  guardiaDark: '#0369A1',
+  guardiaBg: '#E6F4FE',
 
-  overtime: '#FBBF24',      // Ámbar brillante para horas extras
-  overtimeDark: '#D97706',
-  overtimeBg: 'rgba(251, 191, 36, 0.15)',
+  guardiaCompleta: '#7028F5',
+  guardiaCompletaDark: '#5417C8',
+  guardiaCompletaBg: '#F3EEFF',
 
-  weekend: '#F472B6',       // Rosa brillante para fin de semana
-  weekendDark: '#DB2777',
-  weekendBg: 'rgba(244, 114, 182, 0.15)',
+  overtime: '#D97706',
+  overtimeDark: '#B45309',
+  overtimeBg: '#FEF5E0',
 
-  special: '#FB923C',       // Naranja brillante para pago especial
-  specialDark: '#EA580C',
-  specialBg: 'rgba(251, 146, 60, 0.15)',
+  weekend: '#DB2777',
+  weekendDark: '#BE185D',
+  weekendBg: '#FCE7F3',
 
-  text: '#FFFFFF',
-  textSecondary: '#94A3B8',
-  textMuted: '#64748B',
+  special: '#EA580C',
+  specialDark: '#C2410C',
+  specialBg: '#FFF0E5',
 
+  // Textos
+  text: '#181826',            // Navy carbón profundo
+  textSecondary: '#7A7D8C',   // Gris pizarra elegante
+  textMuted: '#9CA0B0',
+  textOnDark: '#FFFFFF',
+  textOnDarkMuted: 'rgba(255, 255, 255, 0.72)',
+
+  // Estados
   danger: '#EF4444',
-  dangerBg: 'rgba(239, 68, 68, 0.15)',
-  success: '#10B981',
+  dangerBg: '#FEE2E2',
+  success: '#18C97E',         // Verde menta Figma Receipt
+  successBg: '#E7FAF2',
+  whatsapp: '#16A34A',
+};
+
+export const SHADOWS = {
+  card: {
+    shadowColor: '#1E123A',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  floating: {
+    shadowColor: '#240B52',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    elevation: 8,
+  },
+  purpleGlow: {
+    shadowColor: '#7028F5',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.28,
+    shadowRadius: 12,
+    elevation: 6,
+  },
 };
 
 export const DEFAULT_SETTINGS = {

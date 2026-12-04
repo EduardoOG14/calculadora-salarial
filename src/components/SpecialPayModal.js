@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { COLORS, SHADOWS } from '../constants/theme';
 import { MONTH_NAMES } from '../utils/calculator';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -66,7 +67,9 @@ export default function SpecialPayModal({
           {/* Cabecera */}
           <View style={styles.headerRow}>
             <View style={styles.titleRow}>
-              <Text style={styles.emoji}>✨</Text>
+              <View style={styles.pastelIconCircle}>
+                <Text style={styles.emoji}>✨</Text>
+              </View>
               <View>
                 <Text style={styles.title} numberOfLines={1}>
                   {specialPayName}
@@ -78,7 +81,7 @@ export default function SpecialPayModal({
             </View>
 
             <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-              <MaterialCommunityIcons name="close" size={20} color="#94A3B8" />
+              <MaterialCommunityIcons name="close" size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -93,7 +96,7 @@ export default function SpecialPayModal({
               value={amount}
               onChangeText={(val) => setAmount(val.replace(/[^0-9.,]/g, ''))}
               placeholder="0.00"
-              placeholderTextColor="#475569"
+              placeholderTextColor={COLORS.textMuted}
               autoFocus
               selectTextOnFocus
               onSubmitEditing={handleConfirm}
@@ -111,7 +114,7 @@ export default function SpecialPayModal({
                   parsedAmount === val && styles.presetChipActive,
                 ]}
                 onPress={() => setAmount(String(val))}
-                activeOpacity={0.7}
+                activeOpacity={0.75}
               >
                 <Text
                   style={[
@@ -130,7 +133,7 @@ export default function SpecialPayModal({
             <TouchableOpacity
               style={styles.cancelBtn}
               onPress={onClose}
-              activeOpacity={0.7}
+              activeOpacity={0.75}
             >
               <Text style={styles.cancelBtnText}>Cancelar</Text>
             </TouchableOpacity>
@@ -139,7 +142,7 @@ export default function SpecialPayModal({
               style={[styles.saveBtn, !isValid && styles.saveBtnDisabled]}
               onPress={handleConfirm}
               disabled={!isValid}
-              activeOpacity={0.8}
+              activeOpacity={0.85}
             >
               <Text style={[styles.saveBtnText, !isValid && styles.saveBtnTextDisabled]}>
                 Guardar
@@ -161,17 +164,15 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: 'rgba(18, 10, 40, 0.6)',
   },
   card: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: '#111827',
+    backgroundColor: COLORS.surface,
     borderRadius: 24,
     padding: 20,
-    borderWidth: 1.5,
-    borderColor: 'rgba(251, 146, 60, 0.45)',
-    elevation: 10,
+    ...SHADOWS.floating,
   },
   headerRow: {
     flexDirection: 'row',
@@ -185,53 +186,64 @@ const styles = StyleSheet.create({
     gap: 10,
     flex: 1,
   },
+  pastelIconCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: COLORS.specialBg,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   emoji: {
-    fontSize: 24,
+    fontSize: 20,
   },
   title: {
     fontSize: 17,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: COLORS.text,
   },
   subtitle: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#FB923C',
+    fontWeight: '700',
+    color: COLORS.primary,
     marginTop: 1,
   },
   closeBtn: {
-    padding: 6,
-    backgroundColor: '#1E293B',
-    borderRadius: 10,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.surfaceLight,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   promptLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#94A3B8',
+    color: COLORS.textSecondary,
     marginBottom: 8,
   },
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E293B',
+    backgroundColor: COLORS.background,
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderWidth: 1.5,
-    borderColor: '#FB923C',
+    borderColor: COLORS.primary,
     marginBottom: 12,
   },
   currencySymbol: {
     fontSize: 26,
     fontWeight: '900',
-    color: '#FB923C',
+    color: COLORS.primary,
     marginRight: 8,
   },
   amountInput: {
     flex: 1,
     fontSize: 28,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: COLORS.text,
   },
   presetsRow: {
     flexDirection: 'row',
@@ -241,24 +253,24 @@ const styles = StyleSheet.create({
   },
   presetChip: {
     flex: 1,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: '#1E293B',
+    backgroundColor: COLORS.background,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: COLORS.borderLight,
   },
   presetChipActive: {
-    backgroundColor: 'rgba(251, 146, 60, 0.2)',
-    borderColor: '#FB923C',
+    backgroundColor: COLORS.primaryBg,
+    borderColor: COLORS.primary,
   },
   presetChipText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#94A3B8',
+    color: COLORS.textSecondary,
   },
   presetChipTextActive: {
-    color: '#FB923C',
+    color: COLORS.primary,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -266,33 +278,35 @@ const styles = StyleSheet.create({
   },
   cancelBtn: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: 13,
     borderRadius: 14,
-    backgroundColor: '#1E293B',
+    backgroundColor: COLORS.surfaceLight,
     alignItems: 'center',
   },
   cancelBtnText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#94A3B8',
+    color: COLORS.textSecondary,
   },
   saveBtn: {
     flex: 1.4,
-    paddingVertical: 12,
+    paddingVertical: 13,
     borderRadius: 14,
-    backgroundColor: '#FB923C',
+    backgroundColor: COLORS.primary,
     alignItems: 'center',
+    ...SHADOWS.purpleGlow,
   },
   saveBtnDisabled: {
-    backgroundColor: '#334155',
-    opacity: 0.6,
+    backgroundColor: COLORS.borderLight,
+    shadowOpacity: 0,
+    elevation: 0,
   },
   saveBtnText: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#090D16',
+    color: '#FFFFFF',
   },
   saveBtnTextDisabled: {
-    color: '#94A3B8',
+    color: COLORS.textMuted,
   },
 });

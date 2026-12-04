@@ -2,14 +2,14 @@
   "expo": {
     "name": "Calculadora Salarial",
     "slug": "calculadora-salarial",
-    "version": "1.2.3",
+    "version": "1.3.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
     "newArchEnabled": false,
     "splash": {
       "resizeMode": "contain",
-      "backgroundColor": "#0F172A"
+      "backgroundColor": "#240B52"
     },
     "ios": {
       "supportsTablet": true
@@ -17,14 +17,14 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#0F172A"
+        "backgroundColor": "#240B52"
       },
       "package": "com.calculadorasalarial.app"
     },
     "androidNavigationBar": {
       "visible": "sticky-immersive",
-      "barStyle": "light-content",
-      "backgroundColor": "#0B0F19"
+      "barStyle": "dark-content",
+      "backgroundColor": "#FFFFFF"
     },
     "plugins": [
       "expo-asset",

@@ -346,6 +346,8 @@ export default function DayModal({
                     <Text style={styles.optionSub}>
                       {isSpecialPay
                         ? `Monto asignado: +${formatUSD(numSpecialPay)}`
+                        : (settings.specialPayRate === 'ask' || isNaN(Number(settings.specialPayRate)))
+                        ? 'Monto personalizado por turno'
                         : `Tarifa sugerida: +${formatUSD(settings.specialPayRate)}`}
                     </Text>
                   </View>
@@ -355,7 +357,11 @@ export default function DayModal({
                   onValueChange={(val) => {
                     setIsSpecialPay(val);
                     if (val && (!specialPayAmount || specialPayAmount === '0')) {
-                      setSpecialPayAmount(String(settings.specialPayRate ?? 50));
+                      setSpecialPayAmount(
+                        (settings.specialPayRate !== undefined && settings.specialPayRate !== null && !isNaN(Number(settings.specialPayRate)))
+                          ? String(settings.specialPayRate)
+                          : ''
+                      );
                     }
                   }}
                   trackColor={{ false: COLORS.surfaceLight, true: COLORS.specialDark }}
@@ -430,11 +436,11 @@ export default function DayModal({
             </View>
 
             {/* Resumen adicional del día */}
-            <View style={styles.daySummaryBox}>
-              <Text style={styles.daySummaryLabel}>Total adicional de este día:</Text>
-              <Text style={styles.daySummaryAmount}>+{formatUSD(totalDayExtra)}</Text>
-            </View>
-          </ScrollView>
+              <View style={styles.daySummaryBox}>
+                <Text style={styles.daySummaryLabel}>Total adicional de este día:</Text>
+                <Text style={styles.daySummaryAmount}>+{formatUSD(totalDayExtra)}</Text>
+              </View>
+            </ScrollView>
 
           {/* Footer Buttons */}
           <View style={styles.sheetFooter}>
@@ -468,21 +474,19 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: 'rgba(18, 10, 40, 0.58)',
   },
   modalSheet: {
     backgroundColor: COLORS.surface,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     maxHeight: '88%',
     paddingBottom: 24,
-    borderTopWidth: 1,
-    borderColor: COLORS.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
-    elevation: 10,
+    shadowColor: '#1E123A',
+    shadowOffset: { width: 0, height: -6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 14,
   },
   sheetHeader: {
     flexDirection: 'row',
@@ -612,28 +616,28 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   specialPresetChipTextActive: {
-    color: '#000000',
+    color: '#FFFFFF',
     fontWeight: '800',
   },
   optionCardActiveGuardia: {
     borderColor: COLORS.guardia,
-    backgroundColor: 'rgba(56, 189, 248, 0.08)',
+    backgroundColor: COLORS.guardiaBg,
   },
   optionCardActiveGuardiaCompleta: {
     borderColor: COLORS.guardiaCompleta,
-    backgroundColor: 'rgba(168, 85, 247, 0.08)',
+    backgroundColor: COLORS.guardiaCompletaBg,
   },
   optionCardActiveWeekend: {
     borderColor: COLORS.weekend,
-    backgroundColor: 'rgba(244, 114, 182, 0.08)',
+    backgroundColor: COLORS.weekendBg,
   },
   optionCardActiveSpecial: {
     borderColor: COLORS.special,
-    backgroundColor: 'rgba(251, 146, 60, 0.08)',
+    backgroundColor: COLORS.specialBg,
   },
   optionCardDisabled: {
-    opacity: 0.5,
-    borderColor: 'rgba(51, 65, 85, 0.4)',
+    opacity: 0.55,
+    borderColor: COLORS.border,
   },
   optionSubDisabled: {
     fontSize: 11,
@@ -750,7 +754,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   presetChipTextActive: {
-    color: '#000000',
+    color: '#FFFFFF',
     fontWeight: '800',
   },
   overtimeTotalHint: {
@@ -785,10 +789,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: COLORS.primaryBg,
     borderWidth: 1,
-    borderColor: COLORS.primaryDark,
-    borderRadius: 12,
+    borderColor: COLORS.primary,
+    borderRadius: 14,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 11,
     marginBottom: 10,
   },
   daySummaryLabel: {
@@ -797,9 +801,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   daySummaryAmount: {
-    color: COLORS.primaryLight,
-    fontSize: 15,
-    fontWeight: '800',
+    color: COLORS.primary,
+    fontSize: 16,
+    fontWeight: '900',
   },
   sheetFooter: {
     flexDirection: 'row',

@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   Share,
 } from 'react-native';
 import { COLORS } from '../constants/theme';
@@ -17,7 +15,6 @@ import {
   generateShareText,
   MONTH_NAMES,
 } from '../utils/calculator';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function HomeScreen({
   settings,
@@ -139,32 +136,17 @@ export default function HomeScreen({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Barra superior minimalista */}
-        <View style={styles.topBar}>
-          <View>
-            <Text style={styles.appTitle}>Calculadora Salarial</Text>
-            <Text style={styles.appSubtitle}>Toca los días para marcar tus guardias</Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.shareBtn}
-            onPress={handleShareSummary}
-            activeOpacity={0.7}
-          >
-            <MaterialCommunityIcons name="share-variant" size={20} color="#10B981" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Tarjeta de Salario Simplificada */}
+        {/* Encabezado Hero E-Wallet + Tarjeta Flotante de Quincenas */}
         <SalarySummaryCard
           calculation={calculation}
           periodName={`${MONTH_NAMES[month]} ${year}`}
           bcvRate={bcvRate}
           bcvLoading={bcvLoading}
           onRefreshBcv={onRefreshBcv}
+          onShare={handleShareSummary}
         />
 
-        {/* Calendario ultra intuitivo con Modo Pincel */}
+        {/* Calendario limpio con Modo Pincel y mosaicos pastel estilo Figma */}
         <CalendarView
           year={year}
           month={month}
@@ -209,36 +191,9 @@ export default function HomeScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#090D16',
+    backgroundColor: COLORS.background,
   },
   scrollContent: {
-    paddingBottom: 24,
-  },
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 4,
-  },
-  appTitle: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    letterSpacing: -0.5,
-  },
-  appSubtitle: {
-    fontSize: 12,
-    color: '#64748B',
-    marginTop: 2,
-    fontWeight: '600',
-  },
-  shareBtn: {
-    backgroundColor: '#1E293B',
-    padding: 10,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    paddingBottom: 26,
   },
 });
