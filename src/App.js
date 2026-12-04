@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Platform,
   BackHandler,
+  AppState,
 } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
 import { COLORS, DEFAULT_SETTINGS } from './constants/theme';
@@ -45,16 +46,28 @@ export default function App() {
   const [month, setMonth] = useState(today.getMonth());
   const [records, setRecords] = useState({});
 
-  useEffect(() => {
+  const applyImmersiveNavBar = useCallback(() => {
     if (Platform.OS === 'android') {
       try {
+        NavigationBar.setVisibilityAsync('hidden');
+        NavigationBar.setBehaviorAsync('overlay-swipe');
         NavigationBar.setBackgroundColorAsync('#FFFFFF');
         NavigationBar.setButtonStyleAsync('dark');
       } catch (e) {
-        console.log('Error configurando NavigationBar:', e);
+        console.log('Error configurando NavigationBar inmersivo:', e);
       }
     }
   }, []);
+
+  useEffect(() => {
+    applyImmersiveNavBar();
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        applyImmersiveNavBar();
+      }
+    });
+    return () => sub.remove();
+  }, [applyImmersiveNavBar]);
 
   useEffect(() => {
     const onBackPress = () => {

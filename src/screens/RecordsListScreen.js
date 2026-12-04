@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   heroHeader: {
     paddingHorizontal: 20,
     paddingTop: 16,
-    paddingBottom: 42,
+    paddingBottom: 38,
     position: 'relative',
     overflow: 'hidden',
   },
@@ -305,14 +305,14 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    marginTop: -22,
-    paddingTop: 16,
+    marginTop: -20,
+    paddingTop: 18,
   },
   statCardsRow: {
     flexDirection: 'row',
     gap: 12,
     paddingHorizontal: 16,
-    marginTop: -26,
+    marginTop: 0,
   },
   statCard: {
     flex: 1,
