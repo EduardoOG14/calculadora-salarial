@@ -134,37 +134,37 @@ export default function CalendarView({
     {
       id: 'guardia',
       label: settings?.guardDutyName || 'Regular',
-      renderIcon: () => <ShieldVectorIcon size={24} color="#2E66F5" />,
+      renderIcon: () => <ShieldVectorIcon size={30} color="#2E66F5" />,
       accent: '#2E66F5',
     },
     {
       id: 'guardiaCompleta',
       label: settings?.fullGuardDutyName || 'Completa',
-      renderIcon: () => <StarBadgeVectorIcon size={24} color="#7A1CF7" />,
+      renderIcon: () => <StarBadgeVectorIcon size={30} color="#7A1CF7" />,
       accent: '#7A1CF7',
     },
     {
       id: 'special',
       label: settings?.specialPayName || 'Especial',
-      renderIcon: () => <SpecialSparkVectorIcon size={24} color="#F04438" />,
+      renderIcon: () => <SpecialSparkVectorIcon size={30} color="#F04438" />,
       accent: '#F04438',
     },
     {
       id: 'weekend',
       label: settings?.weekendName || 'Finde',
-      renderIcon: () => <WeekendSunVectorIcon size={24} color="#EC38BC" />,
+      renderIcon: () => <WeekendSunVectorIcon size={30} color="#EC38BC" />,
       accent: '#EC38BC',
     },
     {
       id: 'overtime',
       label: '+1h Extra',
-      renderIcon: () => <OvertimeBoltVectorIcon size={24} color="#FDB022" />,
+      renderIcon: () => <OvertimeBoltVectorIcon size={30} color="#FDB022" />,
       accent: '#D97706',
     },
     {
       id: 'eraser',
       label: 'Borrar',
-      renderIcon: () => <EraserVectorIcon size={24} color="#52C41A" />,
+      renderIcon: () => <EraserVectorIcon size={30} color="#52C41A" />,
       accent: '#18C97E',
     },
   ];
@@ -240,6 +240,7 @@ export default function CalendarView({
             else if (hasGuardia) cellStyle = styles.dayCellGuard;
             else if (hasSpecial) cellStyle = styles.dayCellSpecial;
             else if (hasWeekendMark) cellStyle = styles.dayCellWeekendMark;
+            else if (hasOvertime) cellStyle = styles.dayCellOvertime;
             else if (cell.isWeekend) cellStyle = styles.dayCellWeekend;
 
             return (
@@ -268,13 +269,15 @@ export default function CalendarView({
 
                 <View style={styles.badgeBox}>
                   {hasFullGuardia ? (
-                    <StarBadgeVectorIcon size={15} color="#7A1CF7" />
+                    <StarBadgeVectorIcon size={20} color="#6D12EB" />
                   ) : hasGuardia ? (
-                    <ShieldVectorIcon size={15} color="#2E66F5" />
+                    <ShieldVectorIcon size={20} color="#1D54E8" />
                   ) : hasSpecial ? (
-                    <SpecialSparkVectorIcon size={15} color="#F04438" />
+                    <SpecialSparkVectorIcon size={20} color="#E03125" />
                   ) : hasWeekendMark ? (
-                    <WeekendSunVectorIcon size={15} color="#EC38BC" />
+                    <WeekendSunVectorIcon size={20} color="#D91FA6" />
+                  ) : hasOvertime ? (
+                    <OvertimeBoltVectorIcon size={18} color="#D97706" />
                   ) : null}
 
                   {hasOvertime && (
@@ -372,13 +375,13 @@ const styles = StyleSheet.create({
   },
   toolTileItem: {
     alignItems: 'center',
-    width: 62,
+    width: 68,
   },
   toolIconBox: {
-    width: 54,
-    height: 54,
-    borderRadius: 16,
-    backgroundColor: '#F5F5FA',
+    width: 60,
+    height: 60,
+    borderRadius: 18,
+    backgroundColor: '#EDEDF6',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
@@ -386,11 +389,11 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   toolIconBoxActive: {
-    backgroundColor: '#F2EAFF',
+    backgroundColor: '#E8DCFF',
   },
   toolLabel: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 11.5,
+    fontWeight: '700',
     color: COLORS.textSecondary,
     textAlign: 'center',
   },
@@ -465,11 +468,11 @@ const styles = StyleSheet.create({
   },
   emptyCell: {
     width: '14.28%',
-    height: 52,
+    height: 56,
   },
   dayCell: {
     width: '14.28%',
-    height: 52,
+    height: 56,
     padding: 3,
     borderWidth: 1,
     borderRadius: 12,
@@ -477,28 +480,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dayCellDefault: {
-    backgroundColor: '#F9F9FC',
+    backgroundColor: '#F6F6FB',
     borderColor: '#FFFFFF',
   },
   dayCellWeekend: {
-    backgroundColor: '#FFF5FB',
+    backgroundColor: '#FCECF6',
     borderColor: '#FFFFFF',
   },
   dayCellGuard: {
-    backgroundColor: '#EEF4FF',
-    borderColor: '#A8C5FD',
+    backgroundColor: '#D6E6FF',
+    borderColor: '#2E66F5',
+    borderWidth: 1.5,
   },
   dayCellFullGuard: {
-    backgroundColor: '#F3EBFF',
-    borderColor: '#C9A7FF',
+    backgroundColor: '#E5D4FF',
+    borderColor: '#7A1CF7',
+    borderWidth: 1.5,
   },
   dayCellSpecial: {
-    backgroundColor: '#FFF0EE',
-    borderColor: '#FBB4AC',
+    backgroundColor: '#FFDAD6',
+    borderColor: '#F04438',
+    borderWidth: 1.5,
   },
   dayCellWeekendMark: {
-    backgroundColor: '#FDF0FA',
-    borderColor: '#F7B0E4',
+    backgroundColor: '#FAD4EE',
+    borderColor: '#EC38BC',
+    borderWidth: 1.5,
+  },
+  dayCellOvertime: {
+    backgroundColor: '#FDE8C4',
+    borderColor: '#D97706',
+    borderWidth: 1.5,
   },
   dayCellToday: {
     borderColor: COLORS.primary,
