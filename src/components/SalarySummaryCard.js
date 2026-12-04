@@ -8,6 +8,12 @@ import {
 } from 'react-native';
 import { COLORS, SHADOWS } from '../constants/theme';
 import { formatUSD, formatVES } from '../utils/calculator';
+import {
+  FigmaHeaderGradient,
+  WalletDuotoneIcon,
+  CalendarDuotoneIcon,
+  HeaderShareVector,
+} from './FigmaVectors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function SalarySummaryCard({
@@ -46,13 +52,11 @@ export default function SalarySummaryCard({
 
   return (
     <View style={styles.wrapper}>
-      {/* Encabezado Hero Púrpura estilo E-Wallet Figma */}
+      {/* 1. Cabecera con Degradado Real de Figma */}
       <View style={styles.heroHeader}>
-        {/* Orbes decorativos suaves en el fondo del header */}
-        <View style={styles.glowOrbTopRight} />
-        <View style={styles.glowOrbBottomLeft} />
+        <FigmaHeaderGradient height={240} />
 
-        {/* Barra superior: Título + BCV + Botón Compartir circular */}
+        {/* Barra superior: Título + BCV + Botón circular outline Compartir */}
         <View style={styles.topBar}>
           <View>
             <Text style={styles.appTitle}>Calculadora Salarial</Text>
@@ -67,12 +71,11 @@ export default function SalarySummaryCard({
                 disabled={bcvLoading}
                 activeOpacity={0.75}
               >
-                <Text style={styles.bcvFlag}>🇻🇪</Text>
                 <Text style={styles.bcvText}>
-                  Bs. {bcvRate.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  BCV: {bcvRate.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Text>
                 {bcvLoading ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" style={{ marginLeft: 4 }} />
+                  <ActivityIndicator size="small" color="#FFFFFF" style={{ marginLeft: 5 }} />
                 ) : (
                   <MaterialCommunityIcons name="refresh" size={13} color="rgba(255,255,255,0.85)" style={{ marginLeft: 4 }} />
                 )}
@@ -85,119 +88,113 @@ export default function SalarySummaryCard({
                 onPress={onShare}
                 activeOpacity={0.75}
               >
-                <MaterialCommunityIcons name="share-variant-outline" size={18} color="#FFFFFF" />
+                <HeaderShareVector size={18} color="#FFFFFF" />
               </TouchableOpacity>
             )}
           </View>
         </View>
 
-        {/* Balance Total Centrado (estilo Available Balance de Figma) */}
+        {/* Balance Total Centrado (idéntico a "Available Balance" en Figma) */}
         <View style={styles.balanceCenter}>
-          <Text style={styles.balanceLabel}>TOTAL ESTIMADO DEL MES</Text>
+          <Text style={styles.balanceLabel}>Total Estimado del Mes</Text>
           <Text style={styles.balanceHeroUSD}>{formatUSD(grandTotal)}</Text>
           {bcvRate > 0 && (
-            <View style={styles.balanceVesPill}>
-              <Text style={styles.balanceVesText}>≈ {formatVES(grandTotalVES)}</Text>
-            </View>
+            <Text style={styles.balanceVesText}>≈ {formatVES(grandTotalVES)}</Text>
           )}
         </View>
       </View>
 
-      {/* Tarjeta Blanca Flotante Superpuesta con Cortes Quincenales */}
-      <View style={styles.floatingCard}>
-        <View style={styles.cutsRow}>
-          {/* Quincena 1 */}
-          <View style={styles.cutCol}>
-            <View style={[styles.cutBadge, { backgroundColor: COLORS.primaryBg }]}>
-              <View style={[styles.cutDot, { backgroundColor: COLORS.primary }]} />
-              <Text style={[styles.cutBadgeText, { color: COLORS.primary }]}>
-                DÍA 1 ({firstCutPercent}%)
-              </Text>
+      {/* 2. Cuerpo blanco redondeado que sube sobre el degradado + Tarjeta Flotante */}
+      <View style={styles.whiteSheetTop}>
+        <View style={styles.floatingCard}>
+          <View style={styles.cutsRow}>
+            {/* Quincena 1 con Vector Duotone Wallet */}
+            <View style={styles.cutCol}>
+              <WalletDuotoneIcon size={25} color="#701DF5" />
+              <Text style={styles.cutCaption}>Pago Día 1 ({firstCutPercent}%)</Text>
+              <Text style={styles.cutAmountUSD}>{formatUSD(firstCutTotal)}</Text>
+              {bcvRate > 0 && (
+                <Text style={styles.cutAmountVES}>{formatVES(firstCutVES)}</Text>
+              )}
             </View>
-            <Text style={styles.cutAmountUSD}>{formatUSD(firstCutTotal)}</Text>
-            {bcvRate > 0 && (
-              <Text style={styles.cutAmountVES}>≈ {formatVES(firstCutVES)}</Text>
-            )}
-            <Text style={styles.cutFootnote}>Base + Extras</Text>
+
+            <View style={styles.verticalDivider} />
+
+            {/* Quincena 2 con Vector Duotone Calendar */}
+            <View style={styles.cutCol}>
+              <CalendarDuotoneIcon size={25} color="#701DF5" />
+              <Text style={styles.cutCaption}>Pago Día 15 ({secondCutPercent}%)</Text>
+              <Text style={styles.cutAmountUSD}>{formatUSD(secondCutTotal)}</Text>
+              {bcvRate > 0 && (
+                <Text style={styles.cutAmountVES}>{formatVES(secondCutVES)}</Text>
+              )}
+            </View>
           </View>
 
-          <View style={styles.verticalDivider} />
-
-          {/* Quincena 2 */}
-          <View style={styles.cutCol}>
-            <View style={[styles.cutBadge, { backgroundColor: COLORS.surfaceLight }]}>
-              <View style={[styles.cutDot, { backgroundColor: COLORS.brandMidnight }]} />
-              <Text style={[styles.cutBadgeText, { color: COLORS.brandMidnight }]}>
-                DÍA 15 ({secondCutPercent}%)
+          {/* Enlace púrpura "Ver desglose" estilo "See more" de Figma */}
+          {extrasTotalPay > 0 && (
+            <TouchableOpacity
+              style={styles.seeMoreBtn}
+              onPress={() => setShowDetail(!showDetail)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.seeMoreText}>
+                {showDetail
+                  ? 'Ocultar desglose'
+                  : `Ver desglose (+${formatUSD(extrasTotalPay)} en extras)`}
               </Text>
+              <MaterialCommunityIcons
+                name={showDetail ? 'chevron-up' : 'chevron-down'}
+                size={16}
+                color={COLORS.primary}
+              />
+            </TouchableOpacity>
+          )}
+
+          {showDetail && (
+            <View style={styles.detailBox}>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Sueldo base mensual</Text>
+                <Text style={styles.detailValue}>{formatUSD(baseSalary)}</Text>
+              </View>
+
+              {totalGuardDays > 0 && (
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Guardias regulares ({totalGuardDays})</Text>
+                  <Text style={[styles.detailValue, { color: COLORS.guardia }]}>+{formatUSD(guardTotalPay)}</Text>
+                </View>
+              )}
+
+              {totalFullGuardDays > 0 && (
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Guardias completas ({totalFullGuardDays})</Text>
+                  <Text style={[styles.detailValue, { color: COLORS.primary }]}>+{formatUSD(fullGuardTotalPay)}</Text>
+                </View>
+              )}
+
+              {totalSpecialDays > 0 && (
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Guardias especiales ({totalSpecialDays})</Text>
+                  <Text style={[styles.detailValue, { color: COLORS.special }]}>+{formatUSD(specialTotalPay)}</Text>
+                </View>
+              )}
+
+              {totalWeekendDays > 0 && (
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Fines de semana ({totalWeekendDays})</Text>
+                  <Text style={[styles.detailValue, { color: COLORS.weekend }]}>+{formatUSD(weekendTotalPay)}</Text>
+                </View>
+              )}
+
+              {totalOvertimeHours > 0 && (
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Horas extras ({totalOvertimeHours}h)</Text>
+                  <Text style={[styles.detailValue, { color: COLORS.overtime }]}>+{formatUSD(overtimeTotalPay)}</Text>
+                </View>
+              )}
             </View>
-            <Text style={styles.cutAmountUSD}>{formatUSD(secondCutTotal)}</Text>
-            {bcvRate > 0 && (
-              <Text style={styles.cutAmountVES}>≈ {formatVES(secondCutVES)}</Text>
-            )}
-            <Text style={styles.cutFootnote}>2da quincena</Text>
-          </View>
+          )}
         </View>
-
-        {/* Enlace "Ver desglose" estilo "See more" de Figma */}
-        {extrasTotalPay > 0 && (
-          <TouchableOpacity
-            style={styles.seeMoreBtn}
-            onPress={() => setShowDetail(!showDetail)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.seeMoreText}>
-              {showDetail
-                ? 'Ocultar desglose ▲'
-                : `Ver desglose (+${formatUSD(extrasTotalPay)} en extras) ▼`}
-            </Text>
-          </TouchableOpacity>
-        )}
-
-        {/* Desglose desplegable limpio */}
-        {showDetail && (
-          <View style={styles.detailBox}>
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Sueldo base mensual</Text>
-              <Text style={styles.detailValue}>{formatUSD(baseSalary)}</Text>
-            </View>
-
-            {totalGuardDays > 0 && (
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>🛡️ Guardias regulares ({totalGuardDays})</Text>
-                <Text style={[styles.detailValue, { color: COLORS.guardia }]}>+{formatUSD(guardTotalPay)}</Text>
-              </View>
-            )}
-
-            {totalFullGuardDays > 0 && (
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>⭐ Guardias completas ({totalFullGuardDays})</Text>
-                <Text style={[styles.detailValue, { color: COLORS.primary }]}>+{formatUSD(fullGuardTotalPay)}</Text>
-              </View>
-            )}
-
-            {totalSpecialDays > 0 && (
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>✨ Guardias especiales ({totalSpecialDays})</Text>
-                <Text style={[styles.detailValue, { color: COLORS.special }]}>+{formatUSD(specialTotalPay)}</Text>
-              </View>
-            )}
-
-            {totalWeekendDays > 0 && (
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>🏖️ Fines de semana ({totalWeekendDays})</Text>
-                <Text style={[styles.detailValue, { color: COLORS.weekend }]}>+{formatUSD(weekendTotalPay)}</Text>
-              </View>
-            )}
-
-            {totalOvertimeHours > 0 && (
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>⏱️ Horas extras ({totalOvertimeHours}h)</Text>
-                <Text style={[styles.detailValue, { color: COLORS.overtime }]}>+{formatUSD(overtimeTotalPay)}</Text>
-              </View>
-            )}
-          </View>
-        )}
       </View>
     </View>
   );
@@ -205,53 +202,30 @@ export default function SalarySummaryCard({
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginBottom: 8,
+    backgroundColor: '#FFFFFF',
   },
   heroHeader: {
-    backgroundColor: COLORS.brandDeep,
     paddingHorizontal: 20,
     paddingTop: 14,
-    paddingBottom: 56,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    overflow: 'hidden',
+    paddingBottom: 62,
     position: 'relative',
-  },
-  glowOrbTopRight: {
-    position: 'absolute',
-    top: -40,
-    right: -30,
-    width: 170,
-    height: 170,
-    borderRadius: 85,
-    backgroundColor: COLORS.brandMid,
-    opacity: 0.45,
-  },
-  glowOrbBottomLeft: {
-    position: 'absolute',
-    bottom: -50,
-    left: -30,
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: COLORS.primary,
-    opacity: 0.3,
+    overflow: 'hidden',
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 18,
+    marginBottom: 16,
   },
   appTitle: {
-    fontSize: 18,
-    fontWeight: '900',
+    fontSize: 17,
+    fontWeight: '800',
     color: '#FFFFFF',
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
   },
   periodSubtitle: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: 'rgba(255, 255, 255, 0.72)',
     marginTop: 1,
   },
@@ -263,69 +237,62 @@ const styles = StyleSheet.create({
   bcvPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    paddingVertical: 7,
+    paddingHorizontal: 11,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-  },
-  bcvFlag: {
-    fontSize: 12,
-    marginRight: 4,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
   bcvText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   circleHeaderBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   balanceCenter: {
     alignItems: 'center',
-    paddingVertical: 2,
   },
   balanceLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.72)',
-    letterSpacing: 0.8,
+    fontSize: 13,
+    fontWeight: '500',
+    color: 'rgba(255, 255, 255, 0.76)',
   },
   balanceHeroUSD: {
     fontSize: 34,
-    fontWeight: '900',
+    fontWeight: '800',
     color: '#FFFFFF',
-    letterSpacing: -0.8,
+    letterSpacing: -0.6,
     marginTop: 4,
-  },
-  balanceVesPill: {
-    marginTop: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 14,
   },
   balanceVesText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#E9D8FD',
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.78)',
+    marginTop: 4,
+  },
+  whiteSheetTop: {
+    backgroundColor: COLORS.background,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    marginTop: -22,
+    paddingHorizontal: 16,
+    paddingBottom: 6,
   },
   floatingCard: {
-    backgroundColor: COLORS.surface,
-    marginHorizontal: 16,
-    marginTop: -38,
-    borderRadius: 22,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    backgroundColor: '#FFFFFF',
+    marginTop: -24,
+    borderRadius: 18,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
     ...SHADOWS.floating,
   },
   cutsRow: {
@@ -339,63 +306,48 @@ const styles = StyleSheet.create({
   },
   verticalDivider: {
     width: 1,
-    height: 62,
-    backgroundColor: COLORS.border,
+    height: 58,
+    backgroundColor: '#ECECF4',
   },
-  cutBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 10,
-    gap: 5,
-    marginBottom: 6,
-  },
-  cutDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  cutBadgeText: {
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.3,
+  cutCaption: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    marginTop: 6,
   },
   cutAmountUSD: {
-    fontSize: 21,
-    fontWeight: '900',
+    fontSize: 19,
+    fontWeight: '800',
     color: COLORS.text,
-    letterSpacing: -0.5,
+    marginTop: 2,
+    letterSpacing: -0.4,
   },
   cutAmountVES: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.textSecondary,
-    marginTop: 2,
-  },
-  cutFootnote: {
     fontSize: 10,
     fontWeight: '600',
     color: COLORS.textMuted,
-    marginTop: 3,
+    marginTop: 2,
   },
   seeMoreBtn: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: '#F1F1F7',
+    gap: 4,
   },
   seeMoreText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.primary,
   },
   detailBox: {
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: '#F1F1F7',
     gap: 7,
   },
   detailRow: {

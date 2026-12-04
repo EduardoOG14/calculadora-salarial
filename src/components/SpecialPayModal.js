@@ -5,12 +5,14 @@ import {
   StyleSheet,
   Modal,
   TouchableOpacity,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { COLORS, SHADOWS } from '../constants/theme';
 import { MONTH_NAMES } from '../utils/calculator';
+import {
+  FigmaHeaderGradient,
+  HeaderChevronLeftVector,
+  SpecialSparkVectorIcon,
+} from './FigmaVectors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function SpecialPayModal({
@@ -23,290 +25,271 @@ export default function SpecialPayModal({
   onClose,
   onSave,
 }) {
-  const [amount, setAmount] = useState('');
+  const [amountStr, setAmountStr] = useState('');
 
   useEffect(() => {
     if (visible) {
-      if (initialAmount !== undefined && initialAmount !== null && !isNaN(Number(initialAmount)) && Number(initialAmount) > 0) {
-        setAmount(String(initialAmount));
+      if (
+        initialAmount !== undefined &&
+        initialAmount !== null &&
+        !isNaN(Number(initialAmount)) &&
+        Number(initialAmount) > 0
+      ) {
+        setAmountStr(String(initialAmount));
       } else {
-        setAmount('');
+        setAmountStr('');
       }
     }
   }, [visible, day, initialAmount]);
 
   if (!day) return null;
 
-  const cleanAmountStr = amount.replace(',', '.').trim();
-  const parsedAmount = parseFloat(cleanAmountStr);
-  const isValid = cleanAmountStr !== '' && !isNaN(parsedAmount) && parsedAmount >= 0;
+  const handleKeyPress = (key) => {
+    if (key === 'back') {
+      setAmountStr((prev) => prev.slice(0, -1));
+      return;
+    }
+    if (key === '.') {
+      if (amountStr.includes('.')) return;
+      setAmountStr((prev) => (prev === '' ? '0.' : prev + '.'));
+      return;
+    }
+    // Limitar a 2 decimales y longitud razonable
+    if (amountStr.includes('.')) {
+      const [, decimals] = amountStr.split('.');
+      if (decimals && decimals.length >= 2) return;
+    }
+    if (amountStr.length >= 8) return;
+
+    setAmountStr((prev) => (prev === '0' ? key : prev + key));
+  };
+
+  const parsedAmount = parseFloat(amountStr);
+  const isValid = amountStr !== '' && !isNaN(parsedAmount) && parsedAmount >= 0;
 
   const handleConfirm = () => {
     if (!isValid) return;
     onSave(parsedAmount);
   };
 
+  const keypadRows = [
+    ['1', '2', '3'],
+    ['4', '5', '6'],
+    ['7', '8', '9'],
+    ['.', '0', 'back'],
+  ];
+
   return (
     <Modal
       visible={visible}
-      transparent
-      animationType="fade"
+      transparent={false}
+      animationType="slide"
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.overlay}
-      >
-        <TouchableOpacity
-          style={styles.backdrop}
-          activeOpacity={1}
-          onPress={onClose}
-        />
+      <View style={styles.container}>
+        {/* Header Púrpura Degradado estilo Send Money de Figma */}
+        <View style={styles.heroHeader}>
+          <FigmaHeaderGradient height={160} />
+          <View style={styles.headerNavRow}>
+            <TouchableOpacity style={styles.circleHeaderBtn} onPress={onClose} activeOpacity={0.75}>
+              <HeaderChevronLeftVector size={18} color="#FFFFFF" />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>{specialPayName}</Text>
+            <View style={{ width: 40 }} />
+          </View>
+        </View>
 
-        <View style={styles.card}>
-          {/* Cabecera */}
-          <View style={styles.headerRow}>
-            <View style={styles.titleRow}>
-              <View style={styles.pastelIconCircle}>
-                <Text style={styles.emoji}>✨</Text>
+        {/* Hoja blanca redondeada con teclado numérico estilo Send Money */}
+        <View style={styles.whiteSheet}>
+          {/* Tarjeta superior bordeada con la fecha */}
+          <View style={styles.dateInfoCard}>
+            <View style={styles.dateInfoLeft}>
+              <View style={styles.sparkIconBg}>
+                <SpecialSparkVectorIcon size={22} color="#F04438" />
               </View>
               <View>
-                <Text style={styles.title} numberOfLines={1}>
-                  {specialPayName}
-                </Text>
-                <Text style={styles.subtitle}>
-                  {day} de {MONTH_NAMES[month]} {year}
+                <Text style={styles.dateInfoTitle}>{specialPayName}</Text>
+                <Text style={styles.dateInfoSub}>
+                  {day} de {MONTH_NAMES[month]} {year} • Monto variable
                 </Text>
               </View>
             </View>
-
-            <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-              <MaterialCommunityIcons name="close" size={20} color={COLORS.textSecondary} />
-            </TouchableOpacity>
           </View>
 
-          <Text style={styles.promptLabel}>Ingresa el monto a cobrar ($ USD):</Text>
-
-          {/* Campo grande de monto */}
-          <View style={styles.inputBox}>
-            <Text style={styles.currencySymbol}>$</Text>
-            <TextInput
-              style={styles.amountInput}
-              keyboardType="decimal-pad"
-              value={amount}
-              onChangeText={(val) => setAmount(val.replace(/[^0-9.,]/g, ''))}
-              placeholder="0.00"
-              placeholderTextColor={COLORS.textMuted}
-              autoFocus
-              selectTextOnFocus
-              onSubmitEditing={handleConfirm}
-              returnKeyType="done"
-            />
+          {/* Monto gigante centrado */}
+          <View style={styles.amountDisplayBox}>
+            <Text style={[styles.amountDisplayText, !amountStr && { color: '#C6C6D4' }]}>
+              ${amountStr || '0'}
+            </Text>
           </View>
 
-          {/* Montos rápidos opcionales */}
-          <View style={styles.presetsRow}>
-            {[20, 30, 50, 80, 100].map((val) => (
-              <TouchableOpacity
-                key={val}
-                style={[
-                  styles.presetChip,
-                  parsedAmount === val && styles.presetChipActive,
-                ]}
-                onPress={() => setAmount(String(val))}
-                activeOpacity={0.75}
-              >
-                <Text
-                  style={[
-                    styles.presetChipText,
-                    parsedAmount === val && styles.presetChipTextActive,
-                  ]}
-                >
-                  ${val}
-                </Text>
-              </TouchableOpacity>
+          {/* Teclado Numérico limpio estilo Send Money de Figma */}
+          <View style={styles.keypadContainer}>
+            {keypadRows.map((row, rIdx) => (
+              <View key={rIdx} style={styles.keypadRow}>
+                {row.map((key) => (
+                  <TouchableOpacity
+                    key={key}
+                    style={styles.keypadCell}
+                    onPress={() => handleKeyPress(key)}
+                    activeOpacity={0.5}
+                  >
+                    {key === 'back' ? (
+                      <View style={styles.backspaceCircle}>
+                        <MaterialCommunityIcons name="chevron-left" size={20} color="#8E8E9C" />
+                      </View>
+                    ) : (
+                      <Text style={styles.keypadDigit}>{key}</Text>
+                    )}
+                  </TouchableOpacity>
+                ))}
+              </View>
             ))}
           </View>
 
-          {/* Botones de acción */}
-          <View style={styles.actionsRow}>
-            <TouchableOpacity
-              style={styles.cancelBtn}
-              onPress={onClose}
-              activeOpacity={0.75}
-            >
-              <Text style={styles.cancelBtnText}>Cancelar</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.saveBtn, !isValid && styles.saveBtnDisabled]}
-              onPress={handleConfirm}
-              disabled={!isValid}
-              activeOpacity={0.85}
-            >
-              <Text style={[styles.saveBtnText, !isValid && styles.saveBtnTextDisabled]}>
-                Guardar
-              </Text>
-            </TouchableOpacity>
-          </View>
+          {/* Botón Continuar / Guardar púrpura eléctrico */}
+          <TouchableOpacity
+            style={[styles.continueBtn, !isValid && styles.continueBtnDisabled]}
+            onPress={handleConfirm}
+            disabled={!isValid}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.continueBtnText}>Guardar Monto</Text>
+          </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  container: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  heroHeader: {
+    paddingHorizontal: 20,
+    paddingTop: 18,
+    paddingBottom: 44,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  headerNavRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  circleHeaderBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
   },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(18, 10, 40, 0.6)',
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
-  card: {
-    width: '100%',
-    maxWidth: 360,
-    backgroundColor: COLORS.surface,
-    borderRadius: 24,
-    padding: 20,
-    ...SHADOWS.floating,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+  whiteSheet: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    marginTop: -22,
+    paddingHorizontal: 24,
+    paddingTop: 22,
+    paddingBottom: 24,
+    justifyContent: 'space-between',
   },
-  pastelIconCircle: {
+  dateInfoCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#EBEBF3',
+    borderRadius: 16,
+    padding: 14,
+  },
+  dateInfoLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  sparkIconBg: {
     width: 42,
     height: 42,
-    borderRadius: 14,
-    backgroundColor: COLORS.specialBg,
+    borderRadius: 21,
+    backgroundColor: '#FFF0EE',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emoji: {
-    fontSize: 20,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '900',
+  dateInfoTitle: {
+    fontSize: 15,
+    fontWeight: '800',
     color: COLORS.text,
   },
-  subtitle: {
+  dateInfoSub: {
     fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.primary,
-    marginTop: 1,
-  },
-  closeBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: COLORS.surfaceLight,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  promptLabel: {
-    fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textSecondary,
-    marginBottom: 8,
+    marginTop: 2,
   },
-  inputBox: {
-    flexDirection: 'row',
+  amountDisplayBox: {
     alignItems: 'center',
-    backgroundColor: COLORS.background,
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderWidth: 1.5,
-    borderColor: COLORS.primary,
-    marginBottom: 12,
+    justifyContent: 'center',
+    paddingVertical: 14,
   },
-  currencySymbol: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: COLORS.primary,
-    marginRight: 8,
+  amountDisplayText: {
+    fontSize: 42,
+    fontWeight: '800',
+    color: '#170636',
+    letterSpacing: -1,
   },
-  amountInput: {
-    flex: 1,
-    fontSize: 28,
-    fontWeight: '900',
-    color: COLORS.text,
+  keypadContainer: {
+    gap: 8,
   },
-  presetsRow: {
+  keypadRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 6,
-    marginBottom: 18,
   },
-  presetChip: {
+  keypadCell: {
     flex: 1,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: COLORS.background,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.borderLight,
-  },
-  presetChipActive: {
-    backgroundColor: COLORS.primaryBg,
-    borderColor: COLORS.primary,
-  },
-  presetChipText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.textSecondary,
-  },
-  presetChipTextActive: {
-    color: COLORS.primary,
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  cancelBtn: {
-    flex: 1,
-    paddingVertical: 13,
-    borderRadius: 14,
-    backgroundColor: COLORS.surfaceLight,
+    height: 54,
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  cancelBtnText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: COLORS.textSecondary,
+  keypadDigit: {
+    fontSize: 23,
+    fontWeight: '600',
+    color: '#8E8E9C',
   },
-  saveBtn: {
-    flex: 1.4,
-    paddingVertical: 13,
+  backspaceCircle: {
+    width: 28,
+    height: 28,
     borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: '#8E8E9C',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  continueBtn: {
     backgroundColor: COLORS.primary,
+    borderRadius: 16,
+    paddingVertical: 16,
     alignItems: 'center',
+    marginTop: 8,
     ...SHADOWS.purpleGlow,
   },
-  saveBtnDisabled: {
-    backgroundColor: COLORS.borderLight,
+  continueBtnDisabled: {
+    backgroundColor: '#D6D6E4',
     shadowOpacity: 0,
     elevation: 0,
   },
-  saveBtnText: {
-    fontSize: 14,
-    fontWeight: '900',
+  continueBtnText: {
+    fontSize: 16,
+    fontWeight: '800',
     color: '#FFFFFF',
-  },
-  saveBtnTextDisabled: {
-    color: COLORS.textMuted,
   },
 });

@@ -5,13 +5,12 @@ import {
   StyleSheet,
   SafeAreaView,
   StatusBar,
-  TouchableOpacity,
   ActivityIndicator,
   Platform,
   BackHandler,
 } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
-import { COLORS, DEFAULT_SETTINGS, SHADOWS } from './constants/theme';
+import { COLORS, DEFAULT_SETTINGS } from './constants/theme';
 import {
   getSettings,
   saveSettings,
@@ -26,14 +25,17 @@ import {
   saveManualBcvRate,
 } from './services/bcvService';
 import HomeScreen from './screens/HomeScreen';
+import StatisticScreen from './screens/StatisticScreen';
 import RecordsListScreen from './screens/RecordsListScreen';
 import SettingsScreen from './screens/SettingsScreen';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import FigmaBottomNav from './components/FigmaBottomNav';
+import ReceiptModal from './components/ReceiptModal';
 
 export default function App() {
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('calculator'); // 'calculator' | 'records' | 'settings'
+  const [activeTab, setActiveTab] = useState('calculator'); // 'calculator' | 'stats' | 'records' | 'settings'
   const [tabHistory, setTabHistory] = useState(['calculator']);
+  const [receiptVisible, setReceiptVisible] = useState(false);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [bcvData, setBcvData] = useState({ rate: 887.30, date: null, lastFetched: null });
   const [bcvLoading, setBcvLoading] = useState(false);
@@ -43,7 +45,6 @@ export default function App() {
   const [month, setMonth] = useState(today.getMonth());
   const [records, setRecords] = useState({});
 
-  // Configurar barra de navegación Android acorde al diseño claro de Figma
   useEffect(() => {
     if (Platform.OS === 'android') {
       try {
@@ -57,9 +58,13 @@ export default function App() {
     }
   }, []);
 
-  // Manejar botón físico/gestual atrás de Android
   useEffect(() => {
     const onBackPress = () => {
+      if (receiptVisible) {
+        setReceiptVisible(false);
+        return true;
+      }
+
       if (tabHistory.length > 1) {
         setTabHistory((prev) => {
           const next = [...prev];
@@ -85,7 +90,7 @@ export default function App() {
       onBackPress
     );
     return () => backHandler.remove();
-  }, [tabHistory, activeTab]);
+  }, [tabHistory, activeTab, receiptVisible]);
 
   const handleSwitchTab = (tab) => {
     if (tab !== activeTab) {
@@ -200,14 +205,16 @@ export default function App() {
     await saveSettings(newSettings);
   };
 
-  const handleSelectDayFromList = (day) => {
+  const handleSelectDayFromList = () => {
     handleSwitchTab('calculator');
   };
+
+  const isLightHeader = activeTab === 'stats';
 
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <StatusBar barStyle="light-content" backgroundColor={COLORS.brandDeep} />
+        <StatusBar barStyle="light-content" backgroundColor="#1B034D" />
         <View style={styles.loadingIconCircle}>
           <ActivityIndicator size="large" color={COLORS.primary} />
         </View>
@@ -217,8 +224,16 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.brandDeep} />
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: isLightHeader ? '#FFFFFF' : '#1B034D' },
+      ]}
+    >
+      <StatusBar
+        barStyle={isLightHeader ? 'dark-content' : 'light-content'}
+        backgroundColor={isLightHeader ? '#FFFFFF' : '#1B034D'}
+      />
 
       <View style={styles.mainContainer}>
         {activeTab === 'calculator' && (
@@ -236,6 +251,17 @@ export default function App() {
             onSaveMultipleDays={handleSaveMultipleDays}
             onClearMonth={handleClearMonth}
             onSaveSettings={handleSaveSettings}
+          />
+        )}
+
+        {activeTab === 'stats' && (
+          <StatisticScreen
+            settings={settings}
+            year={year}
+            month={month}
+            records={records}
+            bcvRate={bcvData.rate}
+            onOpenReceipt={() => setReceiptVisible(true)}
           />
         )}
 
@@ -264,95 +290,23 @@ export default function App() {
         )}
       </View>
 
-      {/* Barra de Navegación Inferior estilo E-Wallet Figma */}
-      <View style={styles.bottomNavWrapper}>
-        <View style={styles.bottomNav}>
-          {/* Izquierda: Calendario */}
-          <TouchableOpacity
-            style={styles.navItem}
-            onPress={() => handleSwitchTab('calculator')}
-            activeOpacity={0.75}
-          >
-            <View
-              style={[
-                styles.navIconPill,
-                activeTab === 'calculator' && styles.navIconPillActive,
-              ]}
-            >
-              <MaterialCommunityIcons
-                name={activeTab === 'calculator' ? 'home-variant' : 'home-variant-outline'}
-                size={23}
-                color={activeTab === 'calculator' ? COLORS.primary : COLORS.textMuted}
-              />
-            </View>
-            <Text
-              style={[
-                styles.navItemText,
-                activeTab === 'calculator' && styles.navItemTextActive,
-              ]}
-            >
-              Inicio
-            </Text>
-          </TouchableOpacity>
+      {/* Barra de Navegación Curva con Botón Flotante Púrpura Central (Exacto a Figma) */}
+      <FigmaBottomNav
+        activeTab={activeTab}
+        onSwitchTab={handleSwitchTab}
+        onOpenReceipt={() => setReceiptVisible(true)}
+      />
 
-          {/* Centro: Resumen (Botón flotante elevado púrpura estilo Figma) */}
-          <TouchableOpacity
-            style={styles.centerNavItem}
-            onPress={() => handleSwitchTab('records')}
-            activeOpacity={0.85}
-          >
-            <View
-              style={[
-                styles.centerFab,
-                activeTab === 'records' ? styles.centerFabActive : styles.centerFabIdle,
-              ]}
-            >
-              <MaterialCommunityIcons
-                name="chart-bar"
-                size={25}
-                color="#FFFFFF"
-              />
-            </View>
-            <Text
-              style={[
-                styles.navItemText,
-                { marginTop: 4 },
-                activeTab === 'records' && styles.navItemTextActive,
-              ]}
-            >
-              Resumen
-            </Text>
-          </TouchableOpacity>
-
-          {/* Derecha: Ajustes */}
-          <TouchableOpacity
-            style={styles.navItem}
-            onPress={() => handleSwitchTab('settings')}
-            activeOpacity={0.75}
-          >
-            <View
-              style={[
-                styles.navIconPill,
-                activeTab === 'settings' && styles.navIconPillActive,
-              ]}
-            >
-              <MaterialCommunityIcons
-                name={activeTab === 'settings' ? 'cog' : 'cog-outline'}
-                size={23}
-                color={activeTab === 'settings' ? COLORS.primary : COLORS.textMuted}
-              />
-            </View>
-            <Text
-              style={[
-                styles.navItemText,
-                activeTab === 'settings' && styles.navItemTextActive,
-              ]}
-            >
-              Ajustes
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      {/* Comprobante / Receipt estilo Figma para revisar y enviar por WhatsApp */}
+      <ReceiptModal
+        visible={receiptVisible}
+        settings={settings}
+        year={year}
+        month={month}
+        records={records}
+        bcvRate={bcvData.rate}
+        onClose={() => setReceiptVisible(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -360,7 +314,6 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.brandDeep,
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
   },
   loadingContainer: {
@@ -386,68 +339,5 @@ const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
     backgroundColor: COLORS.background,
-  },
-  bottomNavWrapper: {
-    backgroundColor: COLORS.background,
-  },
-  bottomNav: {
-    flexDirection: 'row',
-    backgroundColor: COLORS.surface,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    paddingTop: 8,
-    paddingBottom: Platform.OS === 'ios' ? 22 : 10,
-    paddingHorizontal: 18,
-    justifyContent: 'space-around',
-    alignItems: 'flex-end',
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-    ...SHADOWS.floating,
-  },
-  navItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 2,
-  },
-  navIconPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-    borderRadius: 14,
-  },
-  navIconPillActive: {
-    backgroundColor: COLORS.primaryBg,
-  },
-  centerNavItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -22,
-  },
-  centerFab: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-    ...SHADOWS.purpleGlow,
-  },
-  centerFabActive: {
-    backgroundColor: COLORS.primaryDark,
-  },
-  centerFabIdle: {
-    backgroundColor: COLORS.primary,
-  },
-  navItemText: {
-    color: COLORS.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    marginTop: 3,
-  },
-  navItemTextActive: {
-    color: COLORS.primary,
-    fontWeight: '800',
   },
 });
