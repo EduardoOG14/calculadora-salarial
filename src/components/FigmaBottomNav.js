@@ -25,60 +25,57 @@ export default function FigmaBottomNav({
 }) {
   const { width } = useWindowDimensions();
   const W = Math.max(width, 320);
-  const TOP_OFFSET = 18;
-  const BAR_HEIGHT = 64;
+  const TOP_OFFSET = 22;
+  const BAR_HEIGHT = 78;
   const TOTAL_HEIGHT = TOP_OFFSET + BAR_HEIGHT;
   const cx = W / 2;
 
-  // Curva SVG con escote central sin usar elevación sobre View transparente (evita fondo negro en Android)
-  const notchPath = `M 0,${TOP_OFFSET + 22} Q 0,${TOP_OFFSET} 22,${TOP_OFFSET} L ${cx - 46},${TOP_OFFSET} C ${cx - 32},${TOP_OFFSET} ${cx - 28},${TOP_OFFSET + 34} ${cx},${TOP_OFFSET + 34} C ${cx + 28},${TOP_OFFSET + 34} ${cx + 32},${TOP_OFFSET} ${cx + 46},${TOP_OFFSET} L ${W - 22},${TOP_OFFSET} Q ${W},${TOP_OFFSET} ${W},${TOP_OFFSET + 22} L ${W},${TOTAL_HEIGHT} L 0,${TOTAL_HEIGHT} Z`;
+  // Curva SVG amplia y cómoda para el botón central de 62px
+  const notchPath = `M 0,${TOP_OFFSET + 24} Q 0,${TOP_OFFSET} 24,${TOP_OFFSET} L ${cx - 52},${TOP_OFFSET} C ${cx - 36},${TOP_OFFSET} ${cx - 32},${TOP_OFFSET + 38} ${cx},${TOP_OFFSET + 38} C ${cx + 32},${TOP_OFFSET + 38} ${cx + 36},${TOP_OFFSET} ${cx + 52},${TOP_OFFSET} L ${W - 24},${TOP_OFFSET} Q ${W},${TOP_OFFSET} ${W},${TOP_OFFSET + 24} L ${W},${TOTAL_HEIGHT} L 0,${TOTAL_HEIGHT} Z`;
 
-  // Línea superior sutil para resaltar la silueta curva sobre el fondo claro
-  const topBorderPath = `M 0,${TOP_OFFSET + 22} Q 0,${TOP_OFFSET} 22,${TOP_OFFSET} L ${cx - 46},${TOP_OFFSET} C ${cx - 32},${TOP_OFFSET} ${cx - 28},${TOP_OFFSET + 34} ${cx},${TOP_OFFSET + 34} C ${cx + 28},${TOP_OFFSET + 34} ${cx + 32},${TOP_OFFSET} ${cx + 46},${TOP_OFFSET} L ${W - 22},${TOP_OFFSET} Q ${W},${TOP_OFFSET} ${W},${TOP_OFFSET + 22}`;
+  const topBorderPath = `M 0,${TOP_OFFSET + 24} Q 0,${TOP_OFFSET} 24,${TOP_OFFSET} L ${cx - 52},${TOP_OFFSET} C ${cx - 36},${TOP_OFFSET} ${cx - 32},${TOP_OFFSET + 38} ${cx},${TOP_OFFSET + 38} C ${cx + 32},${TOP_OFFSET + 38} ${cx + 36},${TOP_OFFSET} ${cx + 52},${TOP_OFFSET} L ${W - 24},${TOP_OFFSET} Q ${W},${TOP_OFFSET} ${W},${TOP_OFFSET + 24}`;
 
   return (
     <View style={[styles.wrapper, { height: TOTAL_HEIGHT }]}>
-      {/* Fondo superior igual al lienzo de la pantalla para que la curva se funda limpiamente */}
       <View
-        style={[styles.topBackdrop, { height: TOP_OFFSET + 24, backgroundColor: topBgColor }]}
+        style={[styles.topBackdrop, { height: TOP_OFFSET + 26, backgroundColor: topBgColor }]}
         pointerEvents="none"
       />
 
-      {/* Forma SVG blanca del dock (sin elevation en contenedor transparente) */}
       <View style={[styles.svgContainer, { width: W, height: TOTAL_HEIGHT }]} pointerEvents="none">
         <Svg width={W} height={TOTAL_HEIGHT} viewBox={`0 0 ${W} ${TOTAL_HEIGHT}`}>
           <Path d={notchPath} fill="#FFFFFF" />
-          <Path d={topBorderPath} fill="none" stroke="#E5E5F0" strokeWidth="1.2" />
+          <Path d={topBorderPath} fill="none" stroke="#E4E4F0" strokeWidth="1.2" />
         </Svg>
       </View>
 
-      {/* Botón Flotante Circular Púrpura Central (completamente dentro del contenedor para 100% toque en Android) */}
+      {/* Botón Flotante Circular Púrpura Central más grande y cómodo (62x62) */}
       <TouchableOpacity
-        style={[styles.centerFabBtn, { left: cx - 28 }]}
+        style={[styles.centerFabBtn, { left: cx - 31 }]}
         onPress={onOpenReceipt}
         activeOpacity={0.85}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
-        <Svg width={56} height={56} viewBox="0 0 56 56" style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Svg width={62} height={62} viewBox="0 0 62 62" style={StyleSheet.absoluteFill} pointerEvents="none">
           <Defs>
             <LinearGradient id="fabGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <Stop offset="0%" stopColor="#6514EA" />
               <Stop offset="100%" stopColor="#8E38FF" />
             </LinearGradient>
           </Defs>
-          <Circle cx="28" cy="28" r="28" fill="url(#fabGrad)" />
+          <Circle cx="31" cy="31" r="31" fill="url(#fabGrad)" />
         </Svg>
-        <CenterReceiptShareVector size={24} color="#FFFFFF" />
+        <CenterReceiptShareVector size={27} color="#FFFFFF" />
       </TouchableOpacity>
 
-      {/* 4 Pestañas vectoriales simétricas */}
+      {/* 4 Pestañas vectoriales más grandes y cómodas */}
       <View style={[styles.tabsRow, { top: TOP_OFFSET, height: BAR_HEIGHT }]}>
         <TouchableOpacity
           style={styles.tabSlot}
           onPress={() => onSwitchTab('calculator')}
           activeOpacity={0.7}
         >
-          <TabHomeVector active={activeTab === 'calculator'} size={22} />
+          <TabHomeVector active={activeTab === 'calculator'} size={26} />
           <Text style={[styles.tabLabel, activeTab === 'calculator' && styles.tabLabelActive]}>
             Inicio
           </Text>
@@ -89,7 +86,7 @@ export default function FigmaBottomNav({
           onPress={() => onSwitchTab('stats')}
           activeOpacity={0.7}
         >
-          <TabStatVector active={activeTab === 'stats'} size={22} />
+          <TabStatVector active={activeTab === 'stats'} size={26} />
           <Text style={[styles.tabLabel, activeTab === 'stats' && styles.tabLabelActive]}>
             Resumen
           </Text>
@@ -102,7 +99,7 @@ export default function FigmaBottomNav({
           onPress={() => onSwitchTab('records')}
           activeOpacity={0.7}
         >
-          <TabListVector active={activeTab === 'records'} size={22} />
+          <TabListVector active={activeTab === 'records'} size={26} />
           <Text style={[styles.tabLabel, activeTab === 'records' && styles.tabLabelActive]}>
             Días
           </Text>
@@ -113,7 +110,7 @@ export default function FigmaBottomNav({
           onPress={() => onSwitchTab('settings')}
           activeOpacity={0.7}
         >
-          <TabProfileSettingsVector active={activeTab === 'settings'} size={22} />
+          <TabProfileSettingsVector active={activeTab === 'settings'} size={26} />
           <Text style={[styles.tabLabel, activeTab === 'settings' && styles.tabLabelActive]}>
             Ajustes
           </Text>
@@ -127,7 +124,7 @@ const styles = StyleSheet.create({
   wrapper: {
     position: 'relative',
     backgroundColor: '#FFFFFF',
-    paddingBottom: Platform.OS === 'ios' ? 12 : 0,
+    paddingBottom: Platform.OS === 'ios' ? 14 : 0,
   },
   topBackdrop: {
     position: 'absolute',
@@ -144,9 +141,9 @@ const styles = StyleSheet.create({
   centerFabBtn: {
     position: 'absolute',
     top: 0,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 62,
+    height: 62,
+    borderRadius: 31,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 30,
@@ -160,7 +157,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
+    paddingBottom: 6,
     zIndex: 20,
   },
   tabSlot: {
@@ -170,16 +168,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   centerSpacer: {
-    width: 76,
+    width: 82,
   },
   tabLabel: {
-    fontSize: 10,
+    fontSize: 11.5,
     fontWeight: '700',
     color: '#9696A4',
-    marginTop: 3,
+    marginTop: 4,
   },
   tabLabelActive: {
     color: COLORS.primary,
-    fontWeight: '900',
+    fontWeight: '800',
   },
 });

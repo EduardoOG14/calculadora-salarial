@@ -2,7 +2,7 @@
   "expo": {
     "name": "Calculadora Salarial",
     "slug": "calculadora-salarial",
-    "version": "1.4.2",
+    "version": "1.4.3",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
