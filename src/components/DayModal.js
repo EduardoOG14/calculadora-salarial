@@ -33,7 +33,10 @@ export default function DayModal({
   const [isGuardia, setIsGuardia] = useState(false);
   const [isGuardiaCompleta, setIsGuardiaCompleta] = useState(false);
   const [isSpecialPay, setIsSpecialPay] = useState(false);
-  const [specialPayAmount, setSpecialPayAmount] = useState(String(settings.specialPayRate ?? 50));
+  const defaultSpecialStr = (settings.specialPayRate !== undefined && settings.specialPayRate !== null && !isNaN(Number(settings.specialPayRate)))
+    ? String(settings.specialPayRate)
+    : '50';
+  const [specialPayAmount, setSpecialPayAmount] = useState(defaultSpecialStr);
   const [overtimeHours, setOvertimeHours] = useState('0');
   const [isWeekend, setIsWeekend] = useState(false);
   const [notes, setNotes] = useState('');
@@ -47,9 +50,12 @@ export default function DayModal({
       setIsGuardiaCompleta(!!rec.isGuardiaCompleta);
       setIsSpecialPay(!!rec.isSpecialPay);
       
+      const fallbackSpecial = (settings.specialPayRate !== undefined && settings.specialPayRate !== null && !isNaN(Number(settings.specialPayRate)))
+        ? String(settings.specialPayRate)
+        : '';
       const initialSpecialAmount = (rec.specialPayAmount !== undefined && rec.specialPayAmount !== null && !isNaN(Number(rec.specialPayAmount)))
         ? String(rec.specialPayAmount)
-        : String(settings.specialPayRate ?? 50);
+        : fallbackSpecial;
       setSpecialPayAmount(initialSpecialAmount);
 
       setOvertimeHours(rec.overtimeHours ? String(rec.overtimeHours) : '0');

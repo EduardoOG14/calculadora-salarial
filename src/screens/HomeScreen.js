@@ -11,6 +11,7 @@ import { COLORS } from '../constants/theme';
 import SalarySummaryCard from '../components/SalarySummaryCard';
 import CalendarView from '../components/CalendarView';
 import DayModal from '../components/DayModal';
+import SpecialPayModal from '../components/SpecialPayModal';
 import {
   calculateSalary,
   generateShareText,
@@ -35,6 +36,8 @@ export default function HomeScreen({
 }) {
   const [selectedDay, setSelectedDay] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [specialModalDay, setSpecialModalDay] = useState(null);
+  const [specialModalVisible, setSpecialModalVisible] = useState(false);
 
   // Cálculo en tiempo real
   const calculation = calculateSalary(settings, records, year, month);
@@ -55,6 +58,23 @@ export default function HomeScreen({
     }
   };
 
+  const handleCloseSpecialModal = () => {
+    setSpecialModalVisible(false);
+    setSpecialModalDay(null);
+  };
+
+  const handleSaveSpecialPay = (amount) => {
+    if (!specialModalDay) return;
+    const current = records[specialModalDay] || {};
+    onSaveDay(year, month, specialModalDay, {
+      ...current,
+      isSpecialPay: true,
+      specialPayAmount: amount,
+    });
+    setSpecialModalVisible(false);
+    setSpecialModalDay(null);
+  };
+
   // Pincel rápido (1 Toque directo)
   const handleQuickApplyBrush = (day, brushType) => {
     const current = records[day] || {};
@@ -70,11 +90,11 @@ export default function HomeScreen({
         updated.specialPayAmount = undefined;
         onSaveDay(year, month, day, updated);
       } else {
-        // "Siempre preguntar": abre el modal de día directamente para ingresar el monto específico
-        setSelectedDay(day);
-        setModalVisible(true);
-        return;
+        // "Siempre preguntar": abre únicamente la ventana emergente del monto
+        setSpecialModalDay(day);
+        setSpecialModalVisible(true);
       }
+      return;
     } else if (brushType === 'weekend') {
       updated.isWeekend = !current.isWeekend;
     } else if (brushType === 'overtime') {
@@ -169,6 +189,18 @@ export default function HomeScreen({
         settings={settings}
         onClose={handleCloseModal}
         onSave={handleSaveDayRecord}
+      />
+
+      {/* Ventana emergente exclusiva para ingresar el monto de guardia especial */}
+      <SpecialPayModal
+        visible={specialModalVisible}
+        day={specialModalDay}
+        month={month}
+        year={year}
+        specialPayName={settings?.specialPayName || 'Guardia Especial'}
+        initialAmount={specialModalDay && records[specialModalDay] ? records[specialModalDay].specialPayAmount : undefined}
+        onClose={handleCloseSpecialModal}
+        onSave={handleSaveSpecialPay}
       />
     </View>
   );
