@@ -48,9 +48,7 @@ export default function App() {
   useEffect(() => {
     if (Platform.OS === 'android') {
       try {
-        NavigationBar.setVisibilityAsync('hidden');
-        NavigationBar.setBehaviorAsync('overlay-swipe');
-        NavigationBar.setBackgroundColorAsync(COLORS.surface);
+        NavigationBar.setBackgroundColorAsync('#FFFFFF');
         NavigationBar.setButtonStyleAsync('dark');
       } catch (e) {
         console.log('Error configurando NavigationBar:', e);
@@ -224,15 +222,20 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView
-      style={[
-        styles.safeArea,
-        { backgroundColor: isLightHeader ? '#FFFFFF' : '#1B034D' },
-      ]}
-    >
+    <SafeAreaView style={styles.safeArea}>
+      {/* Espaciador superior exclusivo para StatusBar en Android para evitar tintar el fondo inferior */}
+      {Platform.OS === 'android' && (
+        <View
+          style={{
+            height: StatusBar.currentHeight || 0,
+            backgroundColor: isLightHeader ? '#FFFFFF' : '#1B034D',
+          }}
+        />
+      )}
       <StatusBar
         barStyle={isLightHeader ? 'dark-content' : 'light-content'}
         backgroundColor={isLightHeader ? '#FFFFFF' : '#1B034D'}
+        translucent={false}
       />
 
       <View style={styles.mainContainer}>
@@ -295,6 +298,7 @@ export default function App() {
         activeTab={activeTab}
         onSwitchTab={handleSwitchTab}
         onOpenReceipt={() => setReceiptVisible(true)}
+        topBgColor={activeTab === 'stats' ? '#FFFFFF' : COLORS.background}
       />
 
       {/* Comprobante / Receipt estilo Figma para revisar y enviar por WhatsApp */}
@@ -314,7 +318,7 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
+    backgroundColor: '#FFFFFF',
   },
   loadingContainer: {
     flex: 1,

@@ -171,56 +171,6 @@ export default function CalendarView({
 
   return (
     <View style={styles.sectionWrapper}>
-      {/* Paleta estilo "Payment List" de Figma (Mosaicos #F5F5FA + Vectores de color) */}
-      <View style={styles.paymentListBlock}>
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Elige qué marcar</Text>
-          <Text style={styles.sectionHint}>1 toque en el día</Text>
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.paletteScroll}
-        >
-          {brushTools.map((tool) => {
-            const isSelected = activeBrush === tool.id;
-            return (
-              <TouchableOpacity
-                key={tool.id}
-                style={styles.toolTileItem}
-                onPress={() => {
-                  try { Vibration.vibrate(15); } catch (e) {}
-                  setActiveBrush(tool.id);
-                }}
-                activeOpacity={0.75}
-              >
-                <View
-                  style={[
-                    styles.toolIconBox,
-                    isSelected && [
-                      styles.toolIconBoxActive,
-                      { borderColor: COLORS.primary },
-                    ],
-                  ]}
-                >
-                  {tool.renderIcon()}
-                </View>
-                <Text
-                  style={[
-                    styles.toolLabel,
-                    isSelected && { color: COLORS.primary, fontWeight: '800' },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {tool.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
-
       {/* Tarjeta de Calendario */}
       <View style={styles.calendarCard}>
         {/* Selector de Mes con botones circulares Figma */}
@@ -336,6 +286,56 @@ export default function CalendarView({
           })}
         </View>
       </View>
+
+      {/* Paleta estilo "Payment List" de Figma abajo del calendario */}
+      <View style={styles.paymentListBlock}>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle}>Elige qué marcar</Text>
+          <Text style={styles.sectionHint}>1 toque en el día</Text>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.paletteScroll}
+        >
+          {brushTools.map((tool) => {
+            const isSelected = activeBrush === tool.id;
+            return (
+              <TouchableOpacity
+                key={tool.id}
+                style={styles.toolTileItem}
+                onPress={() => {
+                  try { Vibration.vibrate(15); } catch (e) {}
+                  setActiveBrush(tool.id);
+                }}
+                activeOpacity={0.75}
+              >
+                <View
+                  style={[
+                    styles.toolIconBox,
+                    isSelected && [
+                      styles.toolIconBoxActive,
+                      { borderColor: COLORS.primary },
+                    ],
+                  ]}
+                >
+                  {tool.renderIcon()}
+                </View>
+                <Text
+                  style={[
+                    styles.toolLabel,
+                    isSelected && { color: COLORS.primary, fontWeight: '800' },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {tool.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
     </View>
   );
 }
@@ -346,7 +346,8 @@ const styles = StyleSheet.create({
   },
   paymentListBlock: {
     paddingHorizontal: 16,
-    marginBottom: 14,
+    marginTop: 16,
+    marginBottom: 8,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
