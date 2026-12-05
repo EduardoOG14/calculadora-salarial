@@ -11,6 +11,8 @@ import {
   AppState,
 } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
+import * as Font from 'expo-font';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { COLORS, DEFAULT_SETTINGS, getThemeColors } from './constants/theme';
 import {
   getSettings,
@@ -116,6 +118,7 @@ export default function App() {
   useEffect(() => {
     async function init() {
       try {
+        await Font.loadAsync(MaterialCommunityIcons.font).catch(() => {});
         const storedSettings = await getSettings();
         setSettings(storedSettings);
         const storedRecords = await getMonthRecords(year, month);

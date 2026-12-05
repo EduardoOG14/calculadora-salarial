@@ -771,6 +771,7 @@ const createStyles = (theme) => StyleSheet.create({
   },
   salaryInput: {
     flex: 1,
+    minWidth: 0,
     fontSize: 22,
     fontWeight: '800',
     color: theme.text,
@@ -797,19 +798,22 @@ const createStyles = (theme) => StyleSheet.create({
   percentInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: theme.primaryBg,
     borderRadius: 14,
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     paddingVertical: 8,
     borderWidth: 1.5,
     borderColor: theme.primary,
-    minWidth: 92,
+    width: 90,
   },
   percentTextInputBig: {
     fontSize: 22,
     fontWeight: '800',
     color: theme.text,
-    minWidth: 48,
+    width: 48,
+    minWidth: 0,
+    textAlign: 'center',
   },
   percentSymbolBig: {
     fontSize: 20,
@@ -871,6 +875,7 @@ const createStyles = (theme) => StyleSheet.create({
   },
   rateNameCol: {
     flex: 1,
+    minWidth: 0,
   },
   nameWithPencil: {
     flexDirection: 'row',
@@ -881,6 +886,7 @@ const createStyles = (theme) => StyleSheet.create({
     fontSize: 14,
     fontWeight: '800',
     color: theme.text,
+    flexShrink: 1,
   },
   rateSubText: {
     fontSize: 11,
@@ -894,7 +900,8 @@ const createStyles = (theme) => StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
-    minWidth: 74,
+    width: 78,
+    flexShrink: 0,
   },
   rateCurrency: {
     fontSize: 14,
@@ -906,13 +913,15 @@ const createStyles = (theme) => StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     color: theme.text,
-    minWidth: 40,
+    width: 44,
+    minWidth: 0,
   },
   alwaysAskPill: {
     backgroundColor: theme.specialBg,
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 12,
+    flexShrink: 0,
   },
   alwaysAskText: {
     fontSize: 11,
@@ -941,6 +950,7 @@ const createStyles = (theme) => StyleSheet.create({
   },
   bcvInput: {
     flex: 1,
+    minWidth: 0,
     fontSize: 16,
     fontWeight: '800',
     color: theme.text,
