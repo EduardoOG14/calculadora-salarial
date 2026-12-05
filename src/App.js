@@ -284,7 +284,6 @@ export default function App() {
             month={month}
             records={records}
             bcvRate={bcvData.rate}
-            onOpenReceipt={() => setReceiptVisible(true)}
             theme={theme}
           />
         )}

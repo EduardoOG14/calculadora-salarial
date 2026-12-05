@@ -8,12 +8,12 @@ import {
   Platform,
 } from 'react-native';
 import Svg, { Path, Defs, LinearGradient, Stop, Circle } from 'react-native-svg';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import {
   TabHomeVector,
   TabStatVector,
   TabListVector,
   TabProfileSettingsVector,
-  CenterReceiptShareVector,
 } from './FigmaVectors';
 import { COLORS, SHADOWS } from '../constants/theme';
 
@@ -70,7 +70,7 @@ export default function FigmaBottomNav({
           </Defs>
           <Circle cx="31" cy="31" r="31" fill="url(#fabGrad)" />
         </Svg>
-        <CenterReceiptShareVector size={27} color="#FFFFFF" />
+        <MaterialCommunityIcons name="whatsapp" size={30} color="#FFFFFF" />
       </TouchableOpacity>
 
       {/* 4 Pestañas vectoriales */}
