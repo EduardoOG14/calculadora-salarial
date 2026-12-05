@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Platform,
 } from 'react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { COLORS } from '../constants/theme';
@@ -47,13 +48,15 @@ function MonthlyArcGauge({
   textColor,
   subTextColor,
 }) {
-  const width = 250;
-  const height = 138;
-  const cx = width / 2;
-  const cy = 122;
-  const radius = 94;
-  const strokeWidth = 14;
-  const dotRadius = radius - 18;
+  const width = 264;
+  const height = 146;
+  const vbWidth = 528;
+  const vbHeight = 292;
+  const cx = vbWidth / 2;
+  const cy = 248;
+  const radius = 198;
+  const strokeWidth = 28;
+  const dotRadius = radius - 38;
   const dotAngles = Array.from({ length: 19 }, (_, idx) => -86 + (idx * 172) / 18);
 
   const activeSegments = segments.filter((s) => s.value > 0);
@@ -96,7 +99,12 @@ function MonthlyArcGauge({
   return (
     <View style={gaugeStyles.container}>
       <View style={[gaugeStyles.svgBox, { width, height }]}>
-        <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+        <Svg
+          width={width}
+          height={height}
+          viewBox={`0 0 ${vbWidth} ${vbHeight}`}
+          style={Platform.OS === 'web' ? { shapeRendering: 'geometricPrecision' } : undefined}
+        >
           {/* Pista punteada interior */}
           {dotAngles.map((deg, idx) => {
             const pt = polarToCartesian(cx, cy, dotRadius, deg);
@@ -105,7 +113,7 @@ function MonthlyArcGauge({
                 key={idx}
                 cx={pt.x}
                 cy={pt.y}
-                r={1.5}
+                r={3}
                 fill={dotColor}
                 opacity={0.45}
               />
@@ -140,13 +148,13 @@ function MonthlyArcGauge({
               <Circle
                 cx={markerPos.x}
                 cy={markerPos.y}
-                r={10.5}
+                r={20}
                 fill={markerSegment.color}
               />
               <Circle
                 cx={markerPos.x}
                 cy={markerPos.y}
-                r={4.5}
+                r={9}
                 fill={centerBg}
               />
             </>
@@ -417,7 +425,7 @@ export default function StatisticScreen({
               {
                 key: 'overtime',
                 label: item.overtimeName,
-                detail: `${item.overtimeHours} hrs`,
+                detail: `${item.overtimeHours} ${item.overtimeHours === 1 ? 'hora' : 'hrs'}`,
                 value: item.overtimeTotalPay,
                 color: theme.overtime,
               },
