@@ -24,6 +24,7 @@ export default function SpecialPayModal({
   initialAmount,
   onClose,
   onSave,
+  theme = COLORS,
 }) {
   const [amountStr, setAmountStr] = useState('');
 
@@ -54,7 +55,6 @@ export default function SpecialPayModal({
       setAmountStr((prev) => (prev === '' ? '0.' : prev + '.'));
       return;
     }
-    // Limitar a 2 decimales y longitud razonable
     if (amountStr.includes('.')) {
       const [, decimals] = amountStr.split('.');
       if (decimals && decimals.length >= 2) return;
@@ -86,8 +86,7 @@ export default function SpecialPayModal({
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View style={styles.container}>
-        {/* Header Púrpura Degradado estilo Send Money de Figma */}
+      <View style={[styles.container, { backgroundColor: theme.surface }]}>
         <View style={styles.heroHeader}>
           <FigmaHeaderGradient height={160} />
           <View style={styles.headerNavRow}>
@@ -99,31 +98,40 @@ export default function SpecialPayModal({
           </View>
         </View>
 
-        {/* Hoja blanca redondeada con teclado numérico estilo Send Money */}
-        <View style={styles.whiteSheet}>
-          {/* Tarjeta superior bordeada con la fecha */}
-          <View style={styles.dateInfoCard}>
+        <View style={[styles.whiteSheet, { backgroundColor: theme.surface }]}>
+          <View
+            style={[
+              styles.dateInfoCard,
+              {
+                backgroundColor: theme.isDark ? theme.surfaceLight : '#FFFFFF',
+                borderColor: theme.border,
+              },
+            ]}
+          >
             <View style={styles.dateInfoLeft}>
-              <View style={styles.sparkIconBg}>
-                <SpecialSparkVectorIcon size={22} color="#F04438" />
+              <View style={[styles.sparkIconBg, { backgroundColor: theme.specialBg }]}>
+                <SpecialSparkVectorIcon size={22} color={theme.special} />
               </View>
               <View>
-                <Text style={styles.dateInfoTitle}>{specialPayName}</Text>
-                <Text style={styles.dateInfoSub}>
+                <Text style={[styles.dateInfoTitle, { color: theme.text }]}>{specialPayName}</Text>
+                <Text style={[styles.dateInfoSub, { color: theme.textSecondary }]}>
                   {day} de {MONTH_NAMES[month]} {year} • Monto variable
                 </Text>
               </View>
             </View>
           </View>
 
-          {/* Monto gigante centrado */}
           <View style={styles.amountDisplayBox}>
-            <Text style={[styles.amountDisplayText, !amountStr && { color: '#C6C6D4' }]}>
+            <Text
+              style={[
+                styles.amountDisplayText,
+                { color: amountStr ? (theme.isDark ? '#FFFFFF' : '#170636') : theme.textMuted },
+              ]}
+            >
               ${amountStr || '0'}
             </Text>
           </View>
 
-          {/* Teclado Numérico limpio estilo Send Money de Figma */}
           <View style={styles.keypadContainer}>
             {keypadRows.map((row, rIdx) => (
               <View key={rIdx} style={styles.keypadRow}>
@@ -135,11 +143,11 @@ export default function SpecialPayModal({
                     activeOpacity={0.5}
                   >
                     {key === 'back' ? (
-                      <View style={styles.backspaceCircle}>
-                        <MaterialCommunityIcons name="chevron-left" size={20} color="#8E8E9C" />
+                      <View style={[styles.backspaceCircle, { borderColor: theme.textSecondary }]}>
+                        <MaterialCommunityIcons name="chevron-left" size={20} color={theme.textSecondary} />
                       </View>
                     ) : (
-                      <Text style={styles.keypadDigit}>{key}</Text>
+                      <Text style={[styles.keypadDigit, { color: theme.textSecondary }]}>{key}</Text>
                     )}
                   </TouchableOpacity>
                 ))}
@@ -147,14 +155,23 @@ export default function SpecialPayModal({
             ))}
           </View>
 
-          {/* Botón Continuar / Guardar púrpura eléctrico */}
           <TouchableOpacity
-            style={[styles.continueBtn, !isValid && styles.continueBtnDisabled]}
+            style={[
+              styles.continueBtn,
+              !isValid && [styles.continueBtnDisabled, { backgroundColor: theme.surfaceLight }],
+            ]}
             onPress={handleConfirm}
             disabled={!isValid}
             activeOpacity={0.85}
           >
-            <Text style={styles.continueBtnText}>Guardar Monto</Text>
+            <Text
+              style={[
+                styles.continueBtnText,
+                !isValid && { color: theme.textMuted },
+              ]}
+            >
+              Guardar Monto
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -165,7 +182,6 @@ export default function SpecialPayModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
   },
   heroHeader: {
     paddingHorizontal: 20,
@@ -195,7 +211,6 @@ const styles = StyleSheet.create({
   },
   whiteSheet: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     marginTop: -22,
@@ -209,7 +224,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#EBEBF3',
     borderRadius: 16,
     padding: 14,
   },
@@ -222,18 +236,15 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#FFF0EE',
     justifyContent: 'center',
     alignItems: 'center',
   },
   dateInfoTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: COLORS.text,
   },
   dateInfoSub: {
     fontSize: 12,
-    color: COLORS.textSecondary,
     marginTop: 2,
   },
   amountDisplayBox: {
@@ -244,7 +255,6 @@ const styles = StyleSheet.create({
   amountDisplayText: {
     fontSize: 42,
     fontWeight: '800',
-    color: '#170636',
     letterSpacing: -1,
   },
   keypadContainer: {
@@ -263,14 +273,12 @@ const styles = StyleSheet.create({
   keypadDigit: {
     fontSize: 23,
     fontWeight: '600',
-    color: '#8E8E9C',
   },
   backspaceCircle: {
     width: 28,
     height: 28,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: '#8E8E9C',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -283,7 +291,6 @@ const styles = StyleSheet.create({
     ...SHADOWS.purpleGlow,
   },
   continueBtnDisabled: {
-    backgroundColor: '#D6D6E4',
     shadowOpacity: 0,
     elevation: 0,
   },

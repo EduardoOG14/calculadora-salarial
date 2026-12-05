@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Platform,
   ActivityIndicator,
   Modal,
+  Switch,
 } from 'react-native';
 import { COLORS, DEFAULT_SETTINGS, SHADOWS } from '../constants/theme';
 import { APP_VERSION, DEFAULT_GITHUB_REPO } from '../constants/version';
@@ -34,7 +35,9 @@ export default function SettingsScreen({
   onRefreshBcv,
   onSaveManualBcv,
   onSaveSettings,
+  theme = COLORS,
 }) {
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const [baseSalary, setBaseSalary] = useState(String(settings.baseSalary ?? 1200));
   const [firstCutPercent, setFirstCutPercent] = useState(String(settings.firstCutPercent ?? 50));
   const [overtimeRate, setOvertimeRate] = useState(String(settings.overtimeRate ?? 15));
@@ -90,6 +93,7 @@ export default function SettingsScreen({
     const rawPct = parseFloat(String(firstCutPercent).replace(',', '.')) || 0;
     const parsedPercent = Math.min(100, Math.max(0, parseFloat(rawPct.toFixed(2))));
     const updated = {
+      darkMode: !!settings?.darkMode,
       baseSalary: Math.max(0, parseFloat(baseSalary) || 0),
       firstCutPercent: parsedPercent,
       overtimeRate: Math.max(0, parseFloat(overtimeRate) || 0),
@@ -153,6 +157,13 @@ export default function SettingsScreen({
     }
   };
 
+  const handleToggleDarkMode = (nextVal) => {
+    onSaveSettings({
+      ...settings,
+      darkMode: nextVal,
+    });
+  };
+
   const day15Percent = parseFloat(Math.max(0, 100 - (parseFloat(String(firstCutPercent).replace(',', '.')) || 0)).toFixed(1));
 
   return (
@@ -174,13 +185,41 @@ export default function SettingsScreen({
         <View style={styles.whiteSheet}>
           {savedSuccess && (
             <View style={styles.successPill}>
-              <MaterialCommunityIcons name="check-circle" size={16} color={COLORS.success} />
+              <MaterialCommunityIcons name="check-circle" size={16} color={theme.success} />
               <Text style={styles.successPillText}>¡Cambios guardados con éxito!</Text>
             </View>
           )}
 
-          {/* 1. Sueldo Base Mensual y Porcentaje Editable del Día 1 */}
+          {/* 0. Apariencia / Modo Oscuro */}
           <View style={[styles.sectionCard, { marginTop: -24 }]}>
+            <View style={styles.darkModeRow}>
+              <View style={styles.neutralIconTile}>
+                <MaterialCommunityIcons
+                  name={theme.isDark ? 'weather-night' : 'white-balance-sunny'}
+                  size={22}
+                  color={theme.primaryText}
+                />
+              </View>
+              <View style={styles.rateNameCol}>
+                <Text style={styles.darkModeTitle}>Modo Oscuro</Text>
+                <Text style={styles.rateSubText}>
+                  {theme.isDark ? 'Apariencia nocturna activada' : 'Apariencia clara clásica'}
+                </Text>
+              </View>
+              <Switch
+                value={!!settings?.darkMode}
+                onValueChange={handleToggleDarkMode}
+                trackColor={{
+                  false: theme.isDark ? '#2B244F' : '#E2E0EC',
+                  true: theme.primary,
+                }}
+                thumbColor={settings?.darkMode ? '#FFFFFF' : '#F4F3F8'}
+              />
+            </View>
+          </View>
+
+          {/* 1. Sueldo Base Mensual y Porcentaje Editable del Día 1 */}
+          <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>SUELDO BASE MENSUAL</Text>
 
             <View style={styles.salaryInputRow}>
@@ -191,7 +230,7 @@ export default function SettingsScreen({
                 value={baseSalary}
                 onChangeText={setBaseSalary}
                 placeholder="1200"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={theme.textMuted}
               />
               <Text style={styles.monthUnit}>/ mes</Text>
             </View>
@@ -209,7 +248,7 @@ export default function SettingsScreen({
                     setFirstCutPercent(clean);
                   }}
                   placeholder="50"
-                  placeholderTextColor={COLORS.textMuted}
+                  placeholderTextColor={theme.textMuted}
                   maxLength={5}
                   selectTextOnFocus
                 />
@@ -218,10 +257,10 @@ export default function SettingsScreen({
 
               <View style={styles.percentExplanationCol}>
                 <Text style={styles.percentExplTitle}>
-                  Día 1: <Text style={{ color: COLORS.primary, fontWeight: '800' }}>{firstCutPercent || '0'}%</Text>
+                  Día 1: <Text style={{ color: theme.primaryText, fontWeight: '800' }}>{firstCutPercent || '0'}%</Text>
                 </Text>
                 <Text style={styles.percentExplSub}>
-                  Día 15: <Text style={{ color: COLORS.brandMidnight, fontWeight: '800' }}>{day15Percent}%</Text> restante
+                  Día 15: <Text style={{ color: theme.isDark ? '#E4DFFC' : theme.brandMidnight, fontWeight: '800' }}>{day15Percent}%</Text> restante
                 </Text>
               </View>
             </View>
@@ -254,14 +293,14 @@ export default function SettingsScreen({
             </View>
           </View>
 
-          {/* 2. Tarifas por Guardia (Mosaicos #F5F5FA + Vectores Figma + Lápiz) */}
+          {/* 2. Tarifas por Guardia (Mosaicos + Vectores Figma + Lápiz) */}
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>TARIFAS DE GUARDIAS Y HORAS EXTRAS</Text>
 
             {/* Tarifa 1: Regular */}
             <View style={styles.rateRow}>
               <View style={styles.neutralIconTile}>
-                <ShieldVectorIcon size={22} color="#2E66F5" />
+                <ShieldVectorIcon size={22} color={theme.guardia} />
               </View>
               <View style={styles.rateNameCol}>
                 <TouchableOpacity
@@ -272,14 +311,14 @@ export default function SettingsScreen({
                       guardDutyName,
                       DEFAULT_SETTINGS.guardDutyName,
                       'Guardia Regular',
-                      '#2E66F5'
+                      theme.guardia
                     )
                   }
                 >
                   <Text style={styles.rateNameText} numberOfLines={1}>
                     {guardDutyName}
                   </Text>
-                  <MaterialCommunityIcons name="pencil" size={14} color="#2E66F5" />
+                  <MaterialCommunityIcons name="pencil" size={14} color={theme.guardia} />
                 </TouchableOpacity>
                 <Text style={styles.rateSubText}>Por día trabajado</Text>
               </View>
@@ -292,7 +331,7 @@ export default function SettingsScreen({
                   value={guardDutyRate}
                   onChangeText={setGuardDutyRate}
                   placeholder="50"
-                  placeholderTextColor={COLORS.textMuted}
+                  placeholderTextColor={theme.textMuted}
                 />
               </View>
             </View>
@@ -300,7 +339,7 @@ export default function SettingsScreen({
             {/* Tarifa 2: Completa */}
             <View style={styles.rateRow}>
               <View style={styles.neutralIconTile}>
-                <StarBadgeVectorIcon size={22} color="#7A1CF7" />
+                <StarBadgeVectorIcon size={22} color={theme.guardiaCompleta} />
               </View>
               <View style={styles.rateNameCol}>
                 <TouchableOpacity
@@ -311,14 +350,14 @@ export default function SettingsScreen({
                       fullGuardDutyName,
                       DEFAULT_SETTINGS.fullGuardDutyName,
                       'Guardia Completa',
-                      '#7A1CF7'
+                      theme.guardiaCompleta
                     )
                   }
                 >
                   <Text style={styles.rateNameText} numberOfLines={1}>
                     {fullGuardDutyName}
                   </Text>
-                  <MaterialCommunityIcons name="pencil" size={14} color="#7A1CF7" />
+                  <MaterialCommunityIcons name="pencil" size={14} color={theme.guardiaCompleta} />
                 </TouchableOpacity>
                 <Text style={styles.rateSubText}>Por día completo</Text>
               </View>
@@ -331,7 +370,7 @@ export default function SettingsScreen({
                   value={fullGuardDutyRate}
                   onChangeText={setFullGuardDutyRate}
                   placeholder="80"
-                  placeholderTextColor={COLORS.textMuted}
+                  placeholderTextColor={theme.textMuted}
                 />
               </View>
             </View>
@@ -339,7 +378,7 @@ export default function SettingsScreen({
             {/* Tarifa 3: Fin de Semana */}
             <View style={styles.rateRow}>
               <View style={styles.neutralIconTile}>
-                <WeekendSunVectorIcon size={22} color="#EC38BC" />
+                <WeekendSunVectorIcon size={22} color={theme.weekend} />
               </View>
               <View style={styles.rateNameCol}>
                 <TouchableOpacity
@@ -350,14 +389,14 @@ export default function SettingsScreen({
                       weekendName,
                       DEFAULT_SETTINGS.weekendName,
                       'Fin de Semana',
-                      '#EC38BC'
+                      theme.weekend
                     )
                   }
                 >
                   <Text style={styles.rateNameText} numberOfLines={1}>
                     {weekendName}
                   </Text>
-                  <MaterialCommunityIcons name="pencil" size={14} color="#EC38BC" />
+                  <MaterialCommunityIcons name="pencil" size={14} color={theme.weekend} />
                 </TouchableOpacity>
                 <Text style={styles.rateSubText}>Sábados y Domingos</Text>
               </View>
@@ -370,7 +409,7 @@ export default function SettingsScreen({
                   value={weekendRate}
                   onChangeText={setWeekendRate}
                   placeholder="40"
-                  placeholderTextColor={COLORS.textMuted}
+                  placeholderTextColor={theme.textMuted}
                 />
               </View>
             </View>
@@ -378,7 +417,7 @@ export default function SettingsScreen({
             {/* Tarifa 4: Horas Extras */}
             <View style={styles.rateRow}>
               <View style={styles.neutralIconTile}>
-                <OvertimeBoltVectorIcon size={22} color="#FDB022" />
+                <OvertimeBoltVectorIcon size={22} color={theme.overtime} />
               </View>
               <View style={styles.rateNameCol}>
                 <TouchableOpacity
@@ -389,14 +428,14 @@ export default function SettingsScreen({
                       overtimeName,
                       DEFAULT_SETTINGS.overtimeName,
                       'Horas Extras',
-                      '#D97706'
+                      theme.overtime
                     )
                   }
                 >
                   <Text style={styles.rateNameText} numberOfLines={1}>
                     {overtimeName}
                   </Text>
-                  <MaterialCommunityIcons name="pencil" size={14} color="#D97706" />
+                  <MaterialCommunityIcons name="pencil" size={14} color={theme.overtime} />
                 </TouchableOpacity>
                 <Text style={styles.rateSubText}>Por cada hora adicional</Text>
               </View>
@@ -409,7 +448,7 @@ export default function SettingsScreen({
                   value={overtimeRate}
                   onChangeText={setOvertimeRate}
                   placeholder="15"
-                  placeholderTextColor={COLORS.textMuted}
+                  placeholderTextColor={theme.textMuted}
                 />
               </View>
             </View>
@@ -417,7 +456,7 @@ export default function SettingsScreen({
             {/* Tarifa 5: Guardia Especial ("Siempre preguntar", sin input) */}
             <View style={[styles.rateRow, { borderBottomWidth: 0 }]}>
               <View style={styles.neutralIconTile}>
-                <SpecialSparkVectorIcon size={22} color="#F04438" />
+                <SpecialSparkVectorIcon size={22} color={theme.special} />
               </View>
               <View style={styles.rateNameCol}>
                 <TouchableOpacity
@@ -428,14 +467,14 @@ export default function SettingsScreen({
                       specialPayName,
                       DEFAULT_SETTINGS.specialPayName,
                       'Guardia Especial',
-                      '#F04438'
+                      theme.special
                     )
                   }
                 >
                   <Text style={styles.rateNameText} numberOfLines={1}>
                     {specialPayName}
                   </Text>
-                  <MaterialCommunityIcons name="pencil" size={14} color="#F04438" />
+                  <MaterialCommunityIcons name="pencil" size={14} color={theme.special} />
                 </TouchableOpacity>
                 <Text style={styles.rateSubText}>Monto variable por turno</Text>
               </View>
@@ -459,7 +498,7 @@ export default function SettingsScreen({
                   value={manualBcvRate}
                   onChangeText={setManualBcvRate}
                   placeholder="887.30"
-                  placeholderTextColor={COLORS.textMuted}
+                  placeholderTextColor={theme.textMuted}
                 />
               </View>
 
@@ -470,10 +509,10 @@ export default function SettingsScreen({
                 activeOpacity={0.75}
               >
                 {bcvLoading ? (
-                  <ActivityIndicator size="small" color={COLORS.primary} />
+                  <ActivityIndicator size="small" color={theme.primaryText} />
                 ) : (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                    <MaterialCommunityIcons name="refresh" size={15} color={COLORS.primary} />
+                    <MaterialCommunityIcons name="refresh" size={15} color={theme.primaryText} />
                     <Text style={styles.refreshBcvText}>Actualizar</Text>
                   </View>
                 )}
@@ -507,10 +546,10 @@ export default function SettingsScreen({
               activeOpacity={0.8}
             >
               {checkingUpdate ? (
-                <ActivityIndicator size="small" color={COLORS.primary} />
+                <ActivityIndicator size="small" color={theme.primaryText} />
               ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-                  <MaterialCommunityIcons name="cloud-download-outline" size={18} color={COLORS.primary} />
+                  <MaterialCommunityIcons name="cloud-download-outline" size={18} color={theme.primaryText} />
                   <Text style={styles.updateCheckBtnText}>Buscar Nueva Versión</Text>
                 </View>
               )}
@@ -520,9 +559,9 @@ export default function SettingsScreen({
               <Text
                 style={[
                   styles.updateStatusText,
-                  updateStatus.type === 'available' && { color: COLORS.primary },
-                  updateStatus.type === 'success' && { color: COLORS.success },
-                  updateStatus.type === 'error' && { color: COLORS.danger },
+                  updateStatus.type === 'available' && { color: theme.primaryText },
+                  updateStatus.type === 'success' && { color: theme.success },
+                  updateStatus.type === 'error' && { color: theme.danger },
                 ]}
               >
                 {updateStatus.message}
@@ -542,7 +581,7 @@ export default function SettingsScreen({
               value={modalTempName}
               onChangeText={setModalTempName}
               placeholder="Escribe el nombre aquí..."
-              placeholderTextColor={COLORS.textMuted}
+              placeholderTextColor={theme.textMuted}
               autoFocus
             />
 
@@ -576,7 +615,7 @@ export default function SettingsScreen({
 
             {isDownloading ? (
               <View style={styles.progressBox}>
-                <ActivityIndicator size="large" color={COLORS.primary} />
+                <ActivityIndicator size="large" color={theme.primaryText} />
                 <Text style={styles.progressText}>
                   Descargando actualización... ({downloadProgress}%)
                 </Text>
@@ -609,10 +648,10 @@ export default function SettingsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: theme.background,
   },
   scrollContent: {
     paddingBottom: 38,
@@ -632,22 +671,32 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.74)',
+    color: 'rgba(255, 255, 255, 0.78)',
     marginTop: 2,
     fontWeight: '500',
   },
   whiteSheet: {
-    backgroundColor: COLORS.background,
+    backgroundColor: theme.background,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     marginTop: -22,
     paddingTop: 4,
   },
+  darkModeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  darkModeTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: theme.text,
+  },
   successPill: {
     flexDirection: 'row',
-    backgroundColor: COLORS.successBg,
+    backgroundColor: theme.successBg,
     borderWidth: 1,
-    borderColor: COLORS.success,
+    borderColor: theme.success,
     marginHorizontal: 16,
     marginTop: 12,
     marginBottom: 4,
@@ -661,27 +710,29 @@ const styles = StyleSheet.create({
   successPillText: {
     fontSize: 12,
     fontWeight: '800',
-    color: COLORS.success,
+    color: theme.success,
   },
   sectionCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: theme.surfaceCard,
     marginHorizontal: 16,
     marginVertical: 8,
     padding: 16,
     borderRadius: 22,
+    borderWidth: theme.isDark ? 1 : 0,
+    borderColor: theme.border,
     ...SHADOWS.card,
   },
   sectionTitle: {
     fontSize: 10,
     fontWeight: '800',
-    color: COLORS.textMuted,
+    color: theme.textMuted,
     letterSpacing: 0.8,
     marginBottom: 12,
   },
   salaryInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F5F5FA',
+    backgroundColor: theme.surfaceLight,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -689,23 +740,23 @@ const styles = StyleSheet.create({
   dollarSign: {
     fontSize: 20,
     fontWeight: '800',
-    color: COLORS.primary,
+    color: theme.primaryText,
     marginRight: 6,
   },
   salaryInput: {
     flex: 1,
     fontSize: 22,
     fontWeight: '800',
-    color: COLORS.text,
+    color: theme.text,
   },
   monthUnit: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: theme.textSecondary,
     fontWeight: '600',
   },
   quincenaLabel: {
     fontSize: 10,
-    color: COLORS.textMuted,
+    color: theme.textMuted,
     fontWeight: '800',
     letterSpacing: 0.5,
     marginTop: 14,
@@ -720,24 +771,24 @@ const styles = StyleSheet.create({
   percentInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.primaryBg,
+    backgroundColor: theme.primaryBg,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderWidth: 1.5,
-    borderColor: COLORS.primary,
+    borderColor: theme.primary,
     minWidth: 92,
   },
   percentTextInputBig: {
     fontSize: 22,
     fontWeight: '800',
-    color: COLORS.text,
+    color: theme.text,
     minWidth: 48,
   },
   percentSymbolBig: {
     fontSize: 20,
     fontWeight: '800',
-    color: COLORS.primary,
+    color: theme.primaryText,
     marginLeft: 4,
   },
   percentExplanationCol: {
@@ -747,11 +798,11 @@ const styles = StyleSheet.create({
   percentExplTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.text,
+    color: theme.text,
   },
   percentExplSub: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: theme.textSecondary,
     fontWeight: '600',
   },
   chipsRow: {
@@ -762,16 +813,16 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 9,
     borderRadius: 12,
-    backgroundColor: '#F5F5FA',
+    backgroundColor: theme.surfaceLight,
     alignItems: 'center',
   },
   chipBtnActive: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: theme.primary,
   },
   chipText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: theme.textSecondary,
   },
   chipTextActive: {
     color: '#FFFFFF',
@@ -781,14 +832,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F2F2F8',
+    borderBottomColor: theme.border,
     gap: 12,
   },
   neutralIconTile: {
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: '#F5F5FA',
+    backgroundColor: theme.surfaceLight,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -803,17 +854,17 @@ const styles = StyleSheet.create({
   rateNameText: {
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.text,
+    color: theme.text,
   },
   rateSubText: {
     fontSize: 11,
-    color: COLORS.textSecondary,
+    color: theme.textSecondary,
     marginTop: 1,
   },
   rateInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F5F5FA',
+    backgroundColor: theme.surfaceLight,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
@@ -822,17 +873,17 @@ const styles = StyleSheet.create({
   rateCurrency: {
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.primary,
+    color: theme.primaryText,
     marginRight: 4,
   },
   rateInput: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: theme.text,
     minWidth: 40,
   },
   alwaysAskPill: {
-    backgroundColor: '#FFF0EE',
+    backgroundColor: theme.specialBg,
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 12,
@@ -840,7 +891,7 @@ const styles = StyleSheet.create({
   alwaysAskText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#F04438',
+    color: theme.special,
   },
   bcvRow: {
     flexDirection: 'row',
@@ -851,7 +902,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F5F5FA',
+    backgroundColor: theme.surfaceLight,
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -859,17 +910,17 @@ const styles = StyleSheet.create({
   bcvBsPrefix: {
     fontSize: 14,
     fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: theme.textSecondary,
     marginRight: 6,
   },
   bcvInput: {
     flex: 1,
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: theme.text,
   },
   refreshBcvBtn: {
-    backgroundColor: COLORS.primaryBg,
+    backgroundColor: theme.primaryBg,
     paddingHorizontal: 14,
     paddingVertical: 13,
     borderRadius: 14,
@@ -877,10 +928,10 @@ const styles = StyleSheet.create({
   refreshBcvText: {
     fontSize: 12,
     fontWeight: '800',
-    color: COLORS.primary,
+    color: theme.primaryText,
   },
   saveBigBtn: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: theme.primary,
     marginHorizontal: 16,
     marginVertical: 12,
     paddingVertical: 15,
@@ -897,11 +948,13 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   updateCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: theme.surfaceCard,
     marginHorizontal: 16,
     marginVertical: 6,
     padding: 16,
     borderRadius: 22,
+    borderWidth: theme.isDark ? 1 : 0,
+    borderColor: theme.border,
     ...SHADOWS.card,
   },
   updateHeader: {
@@ -913,11 +966,11 @@ const styles = StyleSheet.create({
   updateTitle: {
     fontSize: 10,
     fontWeight: '800',
-    color: COLORS.textMuted,
+    color: theme.textMuted,
     letterSpacing: 0.8,
   },
   versionBadge: {
-    backgroundColor: COLORS.primaryBg,
+    backgroundColor: theme.primaryBg,
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 10,
@@ -925,10 +978,10 @@ const styles = StyleSheet.create({
   versionBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.primary,
+    color: theme.primaryText,
   },
   updateCheckBtn: {
-    backgroundColor: '#F5F5FA',
+    backgroundColor: theme.surfaceLight,
     paddingVertical: 12,
     borderRadius: 14,
     alignItems: 'center',
@@ -936,46 +989,48 @@ const styles = StyleSheet.create({
   updateCheckBtnText: {
     fontSize: 13,
     fontWeight: '800',
-    color: COLORS.text,
+    color: theme.text,
   },
   updateStatusText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: theme.textSecondary,
     marginTop: 8,
     textAlign: 'center',
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(18, 10, 40, 0.6)',
+    backgroundColor: theme.isDark ? 'rgba(6, 4, 18, 0.78)' : 'rgba(18, 10, 40, 0.6)',
     justifyContent: 'center',
     padding: 24,
   },
   modalBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: theme.surfaceCard,
     borderRadius: 22,
     padding: 20,
+    borderWidth: theme.isDark ? 1 : 0,
+    borderColor: theme.border,
     ...SHADOWS.floating,
   },
   modalTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
+    color: theme.text,
     marginBottom: 12,
   },
   modalSub: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: theme.textSecondary,
     marginBottom: 16,
   },
   modalInput: {
-    backgroundColor: '#F5F5FA',
+    backgroundColor: theme.surfaceLight,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 11,
     fontSize: 14,
     fontWeight: '700',
-    color: COLORS.text,
+    color: theme.text,
     marginBottom: 16,
   },
   modalActions: {
@@ -987,15 +1042,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 12,
-    backgroundColor: '#F5F5FA',
+    backgroundColor: theme.surfaceLight,
   },
   modalCancelText: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: theme.textSecondary,
   },
   modalSaveBtn: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: theme.primary,
     paddingHorizontal: 18,
     paddingVertical: 9,
     borderRadius: 12,
@@ -1013,11 +1068,11 @@ const styles = StyleSheet.create({
   progressText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.primary,
+    color: theme.primaryText,
   },
   downloadErrorText: {
     fontSize: 11,
-    color: COLORS.danger,
+    color: theme.danger,
     marginTop: 8,
     textAlign: 'center',
   },

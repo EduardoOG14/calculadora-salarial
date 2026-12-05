@@ -38,6 +38,7 @@ export default function RecordsListScreen({
   onClearMonth,
   onSaveDay,
   onSelectDay,
+  theme = COLORS,
 }) {
   const [editingDay, setEditingDay] = useState(null);
   const calculation = calculateSalary(settings, records, year, month);
@@ -71,7 +72,7 @@ export default function RecordsListScreen({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       {/* 1. Encabezado con Degradado Real de Figma */}
       <View style={styles.heroHeader}>
         <FigmaHeaderGradient height={190} />
@@ -106,10 +107,15 @@ export default function RecordsListScreen({
         </View>
       </View>
 
-      {/* 2. Hoja blanca redondeada con Tarjetas Dual-Gradient + WhatsApp CTA */}
-      <View style={styles.whiteSheet}>
+      {/* 2. Contenedor principal */}
+      <View style={[styles.whiteSheet, { backgroundColor: theme.background }]}>
         <View style={styles.statCardsRow}>
-          <View style={styles.statCard}>
+          <View
+            style={[
+              styles.statCard,
+              theme.isDark && { borderWidth: 1, borderColor: '#362B66' },
+            ]}
+          >
             <FigmaStatCardBackground variant="midnight" />
             <Text style={styles.statCardLabel}>PAGO DÍA 1 ({calculation.firstCutPercent}%)</Text>
             <Text style={styles.statCardUSD}>{formatUSD(calculation.firstCutTotal)}</Text>
@@ -137,14 +143,14 @@ export default function RecordsListScreen({
           <Text style={styles.whatsAppTitle}>Enviar Reporte por WhatsApp</Text>
         </TouchableOpacity>
 
-        {/* 3. Lista cronológica limpia */}
+        {/* 3. Lista cronológica */}
         {items.length === 0 ? (
           <View style={styles.emptyBox}>
-            <View style={styles.emptyIconCircle}>
-              <ShieldVectorIcon size={32} color={COLORS.primary} />
+            <View style={[styles.emptyIconCircle, { backgroundColor: theme.surfaceLight }]}>
+              <ShieldVectorIcon size={32} color={theme.primaryText} />
             </View>
-            <Text style={styles.emptyTitle}>Sin guardias este mes</Text>
-            <Text style={styles.emptySub}>
+            <Text style={[styles.emptyTitle, { color: theme.text }]}>Sin guardias este mes</Text>
+            <Text style={[styles.emptySub, { color: theme.textSecondary }]}>
               Toca los días en Inicio para marcar tus guardias con 1 toque.
             </Text>
             {onSelectDay && (
@@ -165,73 +171,87 @@ export default function RecordsListScreen({
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => (
               <TouchableOpacity
-                style={styles.dayCard}
+                style={[
+                  styles.dayCard,
+                  {
+                    backgroundColor: theme.surface,
+                    borderColor: theme.border,
+                  },
+                ]}
                 onPress={() => setEditingDay(item.day)}
                 activeOpacity={0.75}
               >
-                <View style={styles.dayCircle}>
-                  <Text style={styles.dayCircleText}>{item.day}</Text>
+                <View style={[styles.dayCircle, { backgroundColor: theme.surfaceLight }]}>
+                  <Text style={[styles.dayCircleText, { color: theme.primaryText }]}>
+                    {item.day}
+                  </Text>
                 </View>
 
                 <View style={styles.dayInfo}>
-                  <Text style={styles.dayOfWeekText}>{item.fullDayOfWeek}</Text>
+                  <Text style={[styles.dayOfWeekText, { color: theme.text }]}>
+                    {item.fullDayOfWeek}
+                  </Text>
 
                   <View style={styles.tagsRow}>
                     {item.isGuardia && (
-                      <View style={[styles.tagPill, { backgroundColor: '#EEF4FF' }]}>
-                        <ShieldVectorIcon size={12} color="#2E66F5" />
-                        <Text style={[styles.tagText, { color: '#2E66F5' }]}>
+                      <View style={[styles.tagPill, { backgroundColor: theme.guardiaBg }]}>
+                        <ShieldVectorIcon size={12} color={theme.guardia} />
+                        <Text style={[styles.tagText, { color: theme.guardia }]}>
                           {settings?.guardDutyName || 'Regular'}
                         </Text>
                       </View>
                     )}
 
                     {item.isGuardiaCompleta && (
-                      <View style={[styles.tagPill, { backgroundColor: '#F3EBFF' }]}>
-                        <StarBadgeVectorIcon size={12} color="#7A1CF7" />
-                        <Text style={[styles.tagText, { color: '#7A1CF7' }]}>
+                      <View style={[styles.tagPill, { backgroundColor: theme.guardiaCompletaBg }]}>
+                        <StarBadgeVectorIcon size={12} color={theme.guardiaCompleta} />
+                        <Text style={[styles.tagText, { color: theme.guardiaCompleta }]}>
                           {settings?.fullGuardDutyName || 'Completa'}
                         </Text>
                       </View>
                     )}
 
                     {item.isSpecialPay && (
-                      <View style={[styles.tagPill, { backgroundColor: '#FFF0EE' }]}>
-                        <SpecialSparkVectorIcon size={12} color="#F04438" />
-                        <Text style={[styles.tagText, { color: '#F04438' }]}>
+                      <View style={[styles.tagPill, { backgroundColor: theme.specialBg }]}>
+                        <SpecialSparkVectorIcon size={12} color={theme.special} />
+                        <Text style={[styles.tagText, { color: theme.special }]}>
                           {settings?.specialPayName || 'Especial'}
                         </Text>
                       </View>
                     )}
 
                     {item.overtimeHours > 0 && (
-                      <View style={[styles.tagPill, { backgroundColor: '#FEF7E6' }]}>
-                        <OvertimeBoltVectorIcon size={12} color="#D97706" />
-                        <Text style={[styles.tagText, { color: '#D97706' }]}>
+                      <View style={[styles.tagPill, { backgroundColor: theme.overtimeBg }]}>
+                        <OvertimeBoltVectorIcon size={12} color={theme.overtime} />
+                        <Text style={[styles.tagText, { color: theme.overtime }]}>
                           +{item.overtimeHours}h
                         </Text>
                       </View>
                     )}
 
                     {item.isWeekend && (
-                      <View style={[styles.tagPill, { backgroundColor: '#FDF0FA' }]}>
-                        <WeekendSunVectorIcon size={12} color="#EC38BC" />
-                        <Text style={[styles.tagText, { color: '#EC38BC' }]}>Finde</Text>
+                      <View style={[styles.tagPill, { backgroundColor: theme.weekendBg }]}>
+                        <WeekendSunVectorIcon size={12} color={theme.weekend} />
+                        <Text style={[styles.tagText, { color: theme.weekend }]}>Finde</Text>
                       </View>
                     )}
                   </View>
 
                   {item.notes && item.notes.trim().length > 0 && (
-                    <Text style={styles.notesText} numberOfLines={1}>
+                    <Text style={[styles.notesText, { color: theme.textSecondary }]} numberOfLines={1}>
                       {item.notes}
                     </Text>
                   )}
                 </View>
 
                 <View style={styles.dayAmountCol}>
-                  <Text style={styles.dayUSD}>+{formatUSD(item.totalDayExtra)}</Text>
+                  <Text style={[styles.dayUSD, { color: theme.success }]}>
+                    +{formatUSD(item.totalDayExtra)}
+                  </Text>
                   {bcvRate > 0 && (
-                    <Text style={styles.dayVES}>+{formatVES(item.totalDayExtra * bcvRate)}</Text>
+                    <Text style={[styles.dayVES, { color: theme.textSecondary }]}>
+                      +{formatVES(item.totalDayExtra * bcvRate)}
+                    </Text>
                   )}
                 </View>
               </TouchableOpacity>
@@ -252,6 +272,7 @@ export default function RecordsListScreen({
           onSave={(dayData) => {
             if (onSaveDay) onSaveDay(year, month, editingDay, dayData);
           }}
+          theme={theme}
         />
       )}
     </View>
@@ -261,7 +282,6 @@ export default function RecordsListScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
   },
   heroHeader: {
     paddingHorizontal: 20,
@@ -283,7 +303,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.74)',
+    color: 'rgba(255, 255, 255, 0.78)',
     marginTop: 2,
     fontWeight: '500',
   },
@@ -302,7 +322,6 @@ const styles = StyleSheet.create({
   },
   whiteSheet: {
     flex: 1,
-    backgroundColor: COLORS.background,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     marginTop: -20,
@@ -324,7 +343,7 @@ const styles = StyleSheet.create({
   statCardLabel: {
     fontSize: 10,
     fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: 'rgba(255, 255, 255, 0.84)',
   },
   statCardUSD: {
     fontSize: 19,
@@ -336,7 +355,7 @@ const styles = StyleSheet.create({
   statCardVES: {
     fontSize: 10,
     fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.78)',
+    color: 'rgba(255, 255, 255, 0.8)',
     marginTop: 2,
   },
   whatsAppBtn: {
@@ -366,11 +385,9 @@ const styles = StyleSheet.create({
   dayCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
     padding: 13,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#F0F0F7',
     justifyContent: 'space-between',
     ...SHADOWS.card,
   },
@@ -378,14 +395,12 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F5F5FA',
     justifyContent: 'center',
     alignItems: 'center',
   },
   dayCircleText: {
     fontSize: 15,
     fontWeight: '800',
-    color: COLORS.primary,
   },
   dayInfo: {
     flex: 1,
@@ -394,7 +409,6 @@ const styles = StyleSheet.create({
   dayOfWeekText: {
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.text,
     marginBottom: 4,
   },
   tagsRow: {
@@ -416,7 +430,6 @@ const styles = StyleSheet.create({
   },
   notesText: {
     fontSize: 11,
-    color: COLORS.textSecondary,
     marginTop: 4,
     fontStyle: 'italic',
   },
@@ -427,11 +440,9 @@ const styles = StyleSheet.create({
   dayUSD: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#28C780',
   },
   dayVES: {
     fontSize: 10,
-    color: COLORS.textSecondary,
     marginTop: 2,
     fontWeight: '600',
   },
@@ -446,7 +457,6 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#F5F5FA',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 14,
@@ -454,11 +464,9 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: COLORS.text,
   },
   emptySub: {
     fontSize: 12,
-    color: COLORS.textSecondary,
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 18,

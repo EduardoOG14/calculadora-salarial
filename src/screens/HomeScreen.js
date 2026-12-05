@@ -29,14 +29,13 @@ export default function HomeScreen({
   onSaveDay,
   onSaveMultipleDays,
   onClearMonth,
-  onSaveSettings,
+  theme = COLORS,
 }) {
   const [selectedDay, setSelectedDay] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [specialModalDay, setSpecialModalDay] = useState(null);
   const [specialModalVisible, setSpecialModalVisible] = useState(false);
 
-  // Cálculo en tiempo real
   const calculation = calculateSalary(settings, records, year, month);
 
   const handleOpenDay = (day) => {
@@ -72,7 +71,6 @@ export default function HomeScreen({
     setSpecialModalDay(null);
   };
 
-  // Pincel rápido (1 Toque directo)
   const handleQuickApplyBrush = (day, brushType) => {
     const current = records[day] || {};
     let updated = { ...current };
@@ -87,7 +85,6 @@ export default function HomeScreen({
         updated.specialPayAmount = undefined;
         onSaveDay(year, month, day, updated);
       } else {
-        // "Siempre preguntar": abre únicamente la ventana emergente del monto
         setSpecialModalDay(day);
         setSpecialModalVisible(true);
       }
@@ -131,12 +128,11 @@ export default function HomeScreen({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Encabezado Hero E-Wallet + Tarjeta Flotante de Quincenas */}
         <SalarySummaryCard
           calculation={calculation}
           periodName={`${MONTH_NAMES[month]} ${year}`}
@@ -144,9 +140,9 @@ export default function HomeScreen({
           bcvLoading={bcvLoading}
           onRefreshBcv={onRefreshBcv}
           onShare={handleShareSummary}
+          theme={theme}
         />
 
-        {/* Calendario limpio con Modo Pincel y mosaicos pastel estilo Figma */}
         <CalendarView
           year={year}
           month={month}
@@ -158,10 +154,10 @@ export default function HomeScreen({
           onQuickApplyBrush={handleQuickApplyBrush}
           onBatchApply={handleBatchApply}
           onClearMonth={onClearMonth}
+          theme={theme}
         />
       </ScrollView>
 
-      {/* Modal para detalles/notas si se mantiene presionado un día */}
       <DayModal
         visible={modalVisible}
         day={selectedDay}
@@ -171,9 +167,9 @@ export default function HomeScreen({
         settings={settings}
         onClose={handleCloseModal}
         onSave={handleSaveDayRecord}
+        theme={theme}
       />
 
-      {/* Ventana emergente exclusiva para ingresar el monto de guardia especial */}
       <SpecialPayModal
         visible={specialModalVisible}
         day={specialModalDay}
@@ -183,6 +179,7 @@ export default function HomeScreen({
         initialAmount={specialModalDay && records[specialModalDay] ? records[specialModalDay].specialPayAmount : undefined}
         onClose={handleCloseSpecialModal}
         onSave={handleSaveSpecialPay}
+        theme={theme}
       />
     </View>
   );
@@ -191,9 +188,8 @@ export default function HomeScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
   },
   scrollContent: {
-    paddingBottom: 26,
+    paddingBottom: 28,
   },
 });

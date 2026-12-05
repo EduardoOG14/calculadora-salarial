@@ -33,6 +33,7 @@ export default function ReceiptModal({
   records,
   bcvRate = 0,
   onClose,
+  theme = COLORS,
 }) {
   const [showDetail, setShowDetail] = useState(false);
 
@@ -60,8 +61,7 @@ export default function ReceiptModal({
       transparent={false}
       onRequestClose={onClose}
     >
-      <View style={styles.container}>
-        {/* Header Púrpura Degradado estilo Receipt de Figma */}
+      <View style={[styles.container, { backgroundColor: theme.background }]}>
         <View style={styles.heroHeader}>
           <FigmaHeaderGradient height={210} />
 
@@ -82,113 +82,166 @@ export default function ReceiptModal({
           </View>
         </View>
 
-        {/* Fondo claro con Tarjeta Receipt flotante */}
         <ScrollView
           style={styles.bodyScroll}
           contentContainerStyle={styles.bodyContent}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.receiptCard}>
+          <View
+            style={[
+              styles.receiptCard,
+              {
+                backgroundColor: theme.surface,
+                borderColor: theme.border,
+                borderWidth: theme.isDark ? 1 : 0,
+              },
+            ]}
+          >
             <View style={styles.receiptTopSection}>
-              <ReceiptSuccessCheckVector size={70} />
-              <Text style={styles.successTitle}>¡Cálculo Listo!</Text>
-              <Text style={styles.successSub}>
+              <ReceiptSuccessCheckVector size={70} haloColor={theme.successHalo} />
+              <Text style={[styles.successTitle, { color: theme.text }]}>¡Cálculo Listo!</Text>
+              <Text style={[styles.successSub, { color: theme.textSecondary }]}>
                 Resumen salarial de {MONTH_NAMES[month]} {year}
               </Text>
             </View>
 
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
-            {/* Filas de detalle estilo Receipt de Figma */}
             <View style={styles.receiptBody}>
               <View style={styles.kvRow}>
-                <Text style={styles.kvLabel}>Total del Mes</Text>
-                <Text style={styles.kvValueBig}>{formatUSD(calculation.grandTotal)}</Text>
+                <Text style={[styles.kvLabel, { color: theme.textSecondary }]}>Total del Mes</Text>
+                <Text style={[styles.kvValueBig, { color: theme.text }]}>
+                  {formatUSD(calculation.grandTotal)}
+                </Text>
               </View>
 
-              {/* Caja bordeada interior con cortes Día 1 y Día 15 (estilo Clarissa Bates card en Figma) */}
-              <View style={styles.innerCutsBox}>
+              <View
+                style={[
+                  styles.innerCutsBox,
+                  {
+                    backgroundColor: theme.surfaceLight,
+                    borderColor: theme.border,
+                  },
+                ]}
+              >
                 <View style={styles.innerCutsLeft}>
-                  <View style={styles.innerIconBg}>
-                    <WalletDuotoneIcon size={22} color={COLORS.primary} />
+                  <View style={[styles.innerIconBg, { backgroundColor: theme.primaryBg }]}>
+                    <WalletDuotoneIcon
+                      size={22}
+                      color={theme.primaryText}
+                      fillTint={theme.duotoneFill}
+                      badgeBg={theme.surface}
+                    />
                   </View>
                   <View>
-                    <Text style={styles.innerCutName}>
+                    <Text style={[styles.innerCutName, { color: theme.text }]}>
                       Día 1: {formatUSD(calculation.firstCutTotal)}
                     </Text>
-                    <Text style={styles.innerCutSub}>
+                    <Text style={[styles.innerCutSub, { color: theme.textSecondary }]}>
                       Día 15: {formatUSD(calculation.secondCutTotal)}
                     </Text>
                   </View>
                 </View>
-                <Text style={styles.innerPercentBadge}>
+                <Text
+                  style={[
+                    styles.innerPercentBadge,
+                    { color: theme.primaryText, backgroundColor: theme.primaryBg },
+                  ]}
+                >
                   {calculation.firstCutPercent}/{calculation.secondCutPercent}%
                 </Text>
               </View>
 
               <View style={styles.kvRow}>
-                <Text style={styles.kvLabel}>Días trabajados</Text>
-                <Text style={styles.kvValue}>
+                <Text style={[styles.kvLabel, { color: theme.textSecondary }]}>Días trabajados</Text>
+                <Text style={[styles.kvValue, { color: theme.text }]}>
                   {calculation.dailyBreakdown.length} día(s)
                 </Text>
               </View>
 
               {bcvRate > 0 && (
                 <View style={styles.kvRow}>
-                  <Text style={styles.kvLabel}>Equivalente BCV</Text>
-                  <Text style={styles.kvValue}>{formatVES(grandTotalVES)}</Text>
+                  <Text style={[styles.kvLabel, { color: theme.textSecondary }]}>Equivalente BCV</Text>
+                  <Text style={[styles.kvValue, { color: theme.text }]}>{formatVES(grandTotalVES)}</Text>
                 </View>
               )}
             </View>
 
-            {/* Footer gris desplegable "Ver Detalle" */}
             <TouchableOpacity
-              style={styles.seeDetailFooter}
+              style={[
+                styles.seeDetailFooter,
+                {
+                  backgroundColor: theme.surfaceLight,
+                  borderTopColor: theme.border,
+                },
+              ]}
               onPress={() => setShowDetail(!showDetail)}
               activeOpacity={0.75}
             >
-              <Text style={styles.seeDetailText}>Ver Detalle</Text>
+              <Text style={[styles.seeDetailText, { color: theme.text }]}>Ver Detalle</Text>
               <MaterialCommunityIcons
                 name={showDetail ? 'chevron-up' : 'chevron-down'}
                 size={18}
-                color={COLORS.text}
+                color={theme.text}
               />
             </TouchableOpacity>
 
             {showDetail && (
-              <View style={styles.expandedDetails}>
+              <View style={[styles.expandedDetails, { backgroundColor: theme.surfaceLight }]}>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Sueldo base</Text>
-                  <Text style={styles.detailVal}>{formatUSD(calculation.baseSalary)}</Text>
+                  <Text style={[styles.detailLabel, { color: theme.textSecondary }]}>Sueldo base</Text>
+                  <Text style={[styles.detailVal, { color: theme.text }]}>
+                    {formatUSD(calculation.baseSalary)}
+                  </Text>
                 </View>
                 {calculation.totalGuardDays > 0 && (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Guardias regulares ({calculation.totalGuardDays})</Text>
-                    <Text style={styles.detailVal}>+{formatUSD(calculation.guardTotalPay)}</Text>
+                    <Text style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                      Guardias regulares ({calculation.totalGuardDays})
+                    </Text>
+                    <Text style={[styles.detailVal, { color: theme.guardia }]}>
+                      +{formatUSD(calculation.guardTotalPay)}
+                    </Text>
                   </View>
                 )}
                 {calculation.totalFullGuardDays > 0 && (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Guardias completas ({calculation.totalFullGuardDays})</Text>
-                    <Text style={styles.detailVal}>+{formatUSD(calculation.fullGuardTotalPay)}</Text>
+                    <Text style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                      Guardias completas ({calculation.totalFullGuardDays})
+                    </Text>
+                    <Text style={[styles.detailVal, { color: theme.guardiaCompleta }]}>
+                      +{formatUSD(calculation.fullGuardTotalPay)}
+                    </Text>
                   </View>
                 )}
                 {calculation.totalSpecialDays > 0 && (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Guardias especiales ({calculation.totalSpecialDays})</Text>
-                    <Text style={styles.detailVal}>+{formatUSD(calculation.specialTotalPay)}</Text>
+                    <Text style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                      Guardias especiales ({calculation.totalSpecialDays})
+                    </Text>
+                    <Text style={[styles.detailVal, { color: theme.special }]}>
+                      +{formatUSD(calculation.specialTotalPay)}
+                    </Text>
                   </View>
                 )}
                 {calculation.totalWeekendDays > 0 && (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Fines de semana ({calculation.totalWeekendDays})</Text>
-                    <Text style={styles.detailVal}>+{formatUSD(calculation.weekendTotalPay)}</Text>
+                    <Text style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                      Fines de semana ({calculation.totalWeekendDays})
+                    </Text>
+                    <Text style={[styles.detailVal, { color: theme.weekend }]}>
+                      +{formatUSD(calculation.weekendTotalPay)}
+                    </Text>
                   </View>
                 )}
                 {calculation.totalOvertimeHours > 0 && (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Horas extras ({calculation.totalOvertimeHours}h)</Text>
-                    <Text style={styles.detailVal}>+{formatUSD(calculation.overtimeTotalPay)}</Text>
+                    <Text style={[styles.detailLabel, { color: theme.textSecondary }]}>
+                      Horas extras ({calculation.totalOvertimeHours}h)
+                    </Text>
+                    <Text style={[styles.detailVal, { color: theme.overtime }]}>
+                      +{formatUSD(calculation.overtimeTotalPay)}
+                    </Text>
                   </View>
                 )}
               </View>
@@ -196,8 +249,7 @@ export default function ReceiptModal({
           </View>
         </ScrollView>
 
-        {/* Botón inferior estilo "Done" / "Continue" Púrpura Eléctrico de Figma */}
-        <View style={styles.bottomCtaBar}>
+        <View style={[styles.bottomCtaBar, { backgroundColor: theme.background }]}>
           <TouchableOpacity
             style={styles.primaryDoneBtn}
             onPress={handleShareWhatsApp}
@@ -215,7 +267,6 @@ export default function ReceiptModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5FA',
   },
   heroHeader: {
     paddingHorizontal: 20,
@@ -252,7 +303,6 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   receiptCard: {
-    backgroundColor: '#FFFFFF',
     borderRadius: 22,
     overflow: 'hidden',
     ...SHADOWS.floating,
@@ -266,18 +316,15 @@ const styles = StyleSheet.create({
   successTitle: {
     fontSize: 19,
     fontWeight: '800',
-    color: COLORS.text,
     marginTop: 14,
   },
   successSub: {
     fontSize: 13,
-    color: COLORS.textSecondary,
     textAlign: 'center',
     marginTop: 4,
   },
   divider: {
     height: 1,
-    backgroundColor: '#F1F1F7',
     marginHorizontal: 20,
   },
   receiptBody: {
@@ -291,28 +338,23 @@ const styles = StyleSheet.create({
   },
   kvLabel: {
     fontSize: 13,
-    color: COLORS.textSecondary,
     fontWeight: '500',
   },
   kvValueBig: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
   },
   kvValue: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.text,
   },
   innerCutsBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#EBEBF3',
     borderRadius: 14,
     padding: 12,
-    backgroundColor: '#FCFCFF',
   },
   innerCutsLeft: {
     flexDirection: 'row',
@@ -323,25 +365,20 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: COLORS.primaryBg,
     justifyContent: 'center',
     alignItems: 'center',
   },
   innerCutName: {
     fontSize: 14,
     fontWeight: '800',
-    color: COLORS.text,
   },
   innerCutSub: {
     fontSize: 12,
-    color: COLORS.textSecondary,
     marginTop: 2,
   },
   innerPercentBadge: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.primary,
-    backgroundColor: COLORS.primaryBg,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
@@ -350,19 +387,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#F7F7FB',
     paddingHorizontal: 20,
     paddingVertical: 15,
     borderTopWidth: 1,
-    borderTopColor: '#F1F1F7',
   },
   seeDetailText: {
     fontSize: 14,
     fontWeight: '700',
-    color: COLORS.text,
   },
   expandedDetails: {
-    backgroundColor: '#F7F7FB',
     paddingHorizontal: 20,
     paddingBottom: 16,
     gap: 6,
@@ -373,18 +406,15 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 12,
-    color: COLORS.textSecondary,
   },
   detailVal: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.text,
   },
   bottomCtaBar: {
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 22,
-    backgroundColor: '#F5F5FA',
   },
   primaryDoneBtn: {
     backgroundColor: COLORS.primary,

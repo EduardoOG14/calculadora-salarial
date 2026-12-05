@@ -98,21 +98,21 @@ export function FigmaStatCardBackground({ variant = 'midnight' }) {
 /**
  * Iconos Duotone Púrpura para las acciones rápidas / quincenas (Estilo Top Up / Send / Request / History)
  */
-export function WalletDuotoneIcon({ size = 26, color = '#701DF5' }) {
+export function WalletDuotoneIcon({ size = 26, color = '#701DF5', fillTint = '#EDE2FF', badgeBg = '#FFFFFF' }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Rect x="3" y="6.5" width="17" height="13" rx="3.5" fill="#EDE2FF" stroke={color} strokeWidth="1.7" />
+      <Rect x="3" y="6.5" width="17" height="13" rx="3.5" fill={fillTint} stroke={color} strokeWidth="1.7" />
       <Path d="M6 6.5V5.5C6 4.12 7.12 3 8.5 3H16.5C17.33 3 18 3.67 18 4.5V6.5" stroke={color} strokeWidth="1.7" strokeLinecap="round" />
-      <Rect x="14.5" y="11" width="6.5" height="4" rx="1.5" fill="#FFFFFF" stroke={color} strokeWidth="1.6" />
+      <Rect x="14.5" y="11" width="6.5" height="4" rx="1.5" fill={badgeBg} stroke={color} strokeWidth="1.6" />
       <Circle cx="17" cy="13" r="0.9" fill={color} />
     </Svg>
   );
 }
 
-export function CalendarDuotoneIcon({ size = 26, color = '#701DF5' }) {
+export function CalendarDuotoneIcon({ size = 26, color = '#701DF5', fillTint = '#EDE2FF' }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Rect x="3.5" y="4.5" width="17" height="16" rx="4" fill="#EDE2FF" stroke={color} strokeWidth="1.7" />
+      <Rect x="3.5" y="4.5" width="17" height="16" rx="4" fill={fillTint} stroke={color} strokeWidth="1.7" />
       <Path d="M3.5 9.5H20.5" stroke={color} strokeWidth="1.7" />
       <Path d="M8 2.5V5.5M16 2.5V5.5" stroke={color} strokeWidth="1.7" strokeLinecap="round" />
       <Path d="M9 14.5L11.2 16.5L15.5 12" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -208,10 +208,10 @@ export function EraserVectorIcon({ size = 24, color = '#52C41A' }) {
 /**
  * Icono de Checkmark Verde estilo pantalla Receipt de Figma
  */
-export function ReceiptSuccessCheckVector({ size = 68 }) {
+export function ReceiptSuccessCheckVector({ size = 68, haloColor = '#E3F9EF' }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 72 72" fill="none">
-      <Circle cx="36" cy="36" r="36" fill="#E3F9EF" />
+      <Circle cx="36" cy="36" r="36" fill={haloColor} />
       <Circle cx="36" cy="36" r="26" fill="#2AD189" />
       <Path
         d="M25.5 36.5L32.5 43.5L46.5 29.5"
@@ -269,8 +269,8 @@ export function HeaderShareVector({ size = 18, color = '#FFFFFF' }) {
 /**
  * Iconos vectoriales del Bottom Tab Bar estilo Figma (Home, Statistic, Receipt, Profile/Settings, Center Scan/Send)
  */
-export function TabHomeVector({ active = false, size = 23 }) {
-  const color = active ? '#731BF5' : '#9696A4';
+export function TabHomeVector({ active = false, size = 23, activeColor = '#731BF5', inactiveColor = '#9696A4' }) {
+  const color = active ? activeColor : inactiveColor;
   if (active) {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -293,8 +293,8 @@ export function TabHomeVector({ active = false, size = 23 }) {
   );
 }
 
-export function TabStatVector({ active = false, size = 23 }) {
-  const color = active ? '#731BF5' : '#9696A4';
+export function TabStatVector({ active = false, size = 23, activeColor = '#731BF5', inactiveColor = '#9696A4' }) {
+  const color = active ? activeColor : inactiveColor;
   if (active) {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -311,8 +311,8 @@ export function TabStatVector({ active = false, size = 23 }) {
   );
 }
 
-export function TabListVector({ active = false, size = 23 }) {
-  const color = active ? '#731BF5' : '#9696A4';
+export function TabListVector({ active = false, size = 23, activeColor = '#731BF5', inactiveColor = '#9696A4' }) {
+  const color = active ? activeColor : inactiveColor;
   if (active) {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -329,8 +329,8 @@ export function TabListVector({ active = false, size = 23 }) {
   );
 }
 
-export function TabProfileSettingsVector({ active = false, size = 23 }) {
-  const color = active ? '#731BF5' : '#9696A4';
+export function TabProfileSettingsVector({ active = false, size = 23, activeColor = '#731BF5', inactiveColor = '#9696A4' }) {
+  const color = active ? activeColor : inactiveColor;
   if (active) {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

@@ -36,6 +36,7 @@ export default function CalendarView({
   onSelectDay,
   onQuickApplyBrush,
   onBatchApply,
+  theme = COLORS,
 }) {
   const [activeBrush, setActiveBrush] = useState('guardia');
 
@@ -134,86 +135,103 @@ export default function CalendarView({
     {
       id: 'guardia',
       label: settings?.guardDutyName || 'Regular',
-      renderIcon: () => <ShieldVectorIcon size={30} color="#2E66F5" />,
-      accent: '#2E66F5',
+      renderIcon: () => <ShieldVectorIcon size={30} color={theme.isDark ? '#5B8DEF' : '#2E66F5'} />,
     },
     {
       id: 'guardiaCompleta',
       label: settings?.fullGuardDutyName || 'Completa',
-      renderIcon: () => <StarBadgeVectorIcon size={30} color="#7A1CF7" />,
-      accent: '#7A1CF7',
+      renderIcon: () => <StarBadgeVectorIcon size={30} color={theme.isDark ? '#9B6BFF' : '#7A1CF7'} />,
     },
     {
       id: 'special',
       label: settings?.specialPayName || 'Especial',
-      renderIcon: () => <SpecialSparkVectorIcon size={30} color="#F04438" />,
-      accent: '#F04438',
+      renderIcon: () => <SpecialSparkVectorIcon size={30} color={theme.isDark ? '#FF6B61' : '#F04438'} />,
     },
     {
       id: 'weekend',
       label: settings?.weekendName || 'Finde',
-      renderIcon: () => <WeekendSunVectorIcon size={30} color="#EC38BC" />,
-      accent: '#EC38BC',
+      renderIcon: () => <WeekendSunVectorIcon size={30} color={theme.isDark ? '#F472D0' : '#EC38BC'} />,
     },
     {
       id: 'overtime',
       label: '+1h Extra',
       renderIcon: () => <OvertimeBoltVectorIcon size={30} color="#FDB022" />,
-      accent: '#D97706',
     },
     {
       id: 'eraser',
       label: 'Borrar',
-      renderIcon: () => <EraserVectorIcon size={30} color="#52C41A" />,
-      accent: '#18C97E',
+      renderIcon: () => <EraserVectorIcon size={30} color="#34D399" />,
     },
   ];
 
   return (
     <View style={styles.sectionWrapper}>
       {/* Tarjeta de Calendario */}
-      <View style={styles.calendarCard}>
-        {/* Selector de Mes con botones circulares Figma */}
+      <View
+        style={[
+          styles.calendarCard,
+          {
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            borderWidth: theme.isDark ? 1 : 0,
+          },
+        ]}
+      >
+        {/* Selector de Mes */}
         <View style={styles.headerRow}>
-          <TouchableOpacity style={styles.arrowBtn} onPress={onPrevMonth} activeOpacity={0.7}>
-            <HeaderChevronLeftVector size={18} color={COLORS.text} />
+          <TouchableOpacity
+            style={[styles.arrowBtn, { backgroundColor: theme.surfaceLight }]}
+            onPress={onPrevMonth}
+            activeOpacity={0.7}
+          >
+            <HeaderChevronLeftVector size={18} color={theme.text} />
           </TouchableOpacity>
 
-          <Text style={styles.headerTitle}>
+          <Text style={[styles.headerTitle, { color: theme.text }]}>
             {MONTH_NAMES[month]} {year}
           </Text>
 
-          <TouchableOpacity style={styles.arrowBtn} onPress={onNextMonth} activeOpacity={0.7}>
-            <HeaderChevronRightVector size={18} color={COLORS.text} />
+          <TouchableOpacity
+            style={[styles.arrowBtn, { backgroundColor: theme.surfaceLight }]}
+            onPress={onNextMonth}
+            activeOpacity={0.7}
+          >
+            <HeaderChevronRightVector size={18} color={theme.text} />
           </TouchableOpacity>
         </View>
 
         {/* Píldoras rápidas */}
         <View style={styles.presetRow}>
           <TouchableOpacity
-            style={[styles.presetBtn, { backgroundColor: '#FDF2F8' }]}
+            style={[styles.presetBtn, { backgroundColor: theme.weekendBg }]}
             onPress={handleBatchWeekends}
             activeOpacity={0.75}
           >
-            <WeekendSunVectorIcon size={15} color="#EC38BC" />
-            <Text style={[styles.presetText, { color: '#EC38BC' }]}>Fines de semana</Text>
+            <WeekendSunVectorIcon size={15} color={theme.weekend} />
+            <Text style={[styles.presetText, { color: theme.weekend }]}>Fines de semana</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.presetBtn, { backgroundColor: COLORS.primaryBg }]}
+            style={[styles.presetBtn, { backgroundColor: theme.primaryBg }]}
             onPress={handleBatchWorkDays}
             activeOpacity={0.75}
           >
-            <ShieldVectorIcon size={15} color={COLORS.primary} />
-            <Text style={[styles.presetText, { color: COLORS.primary }]}>Lunes a Viernes</Text>
+            <ShieldVectorIcon size={15} color={theme.primaryText} />
+            <Text style={[styles.presetText, { color: theme.primaryText }]}>Lunes a Viernes</Text>
           </TouchableOpacity>
         </View>
 
         {/* Cabecera Días */}
-        <View style={styles.weekdaysRow}>
+        <View style={[styles.weekdaysRow, { borderBottomColor: theme.border }]}>
           {WEEKDAYS.map((w, idx) => (
             <View key={idx} style={styles.weekdayCell}>
-              <Text style={[styles.weekdayText, (idx === 5 || idx === 6) && styles.weekendHeader]}>
+              <Text
+                style={[
+                  styles.weekdayText,
+                  { color: theme.textMuted },
+                  (idx === 5 || idx === 6) && { color: theme.weekend },
+                ]}
+              >
                 {w}
               </Text>
             </View>
@@ -235,21 +253,45 @@ export default function CalendarView({
             const hasWeekendMark = rec && rec.isWeekend && cell.isWeekend;
             const isToday = cell.day === currentDay;
 
-            let cellStyle = styles.dayCellDefault;
-            if (hasFullGuardia) cellStyle = styles.dayCellFullGuard;
-            else if (hasGuardia) cellStyle = styles.dayCellGuard;
-            else if (hasSpecial) cellStyle = styles.dayCellSpecial;
-            else if (hasWeekendMark) cellStyle = styles.dayCellWeekendMark;
-            else if (hasOvertime) cellStyle = styles.dayCellOvertime;
-            else if (cell.isWeekend) cellStyle = styles.dayCellWeekend;
+            let bg = theme.calDefaultBg;
+            let border = theme.calDefaultBorder;
+            let bWidth = 1;
+
+            if (hasFullGuardia) {
+              bg = theme.calFullGuardBg;
+              border = theme.calFullGuardBorder;
+              bWidth = 1.5;
+            } else if (hasGuardia) {
+              bg = theme.calGuardBg;
+              border = theme.calGuardBorder;
+              bWidth = 1.5;
+            } else if (hasSpecial) {
+              bg = theme.calSpecialBg;
+              border = theme.calSpecialBorder;
+              bWidth = 1.5;
+            } else if (hasWeekendMark) {
+              bg = theme.calWeekendMarkBg;
+              border = theme.calWeekendMarkBorder;
+              bWidth = 1.5;
+            } else if (hasOvertime) {
+              bg = theme.calOvertimeBg;
+              border = theme.calOvertimeBorder;
+              bWidth = 1.5;
+            } else if (cell.isWeekend) {
+              bg = theme.calWeekendBg;
+              border = theme.calWeekendBorder;
+            }
 
             return (
               <TouchableOpacity
                 key={cell.key}
                 style={[
                   styles.dayCell,
-                  cellStyle,
-                  isToday && styles.dayCellToday,
+                  {
+                    backgroundColor: bg,
+                    borderColor: isToday ? theme.primaryText : border,
+                    borderWidth: isToday ? 2 : bWidth,
+                  },
                 ]}
                 onPress={() => handleDayPress(cell.day)}
                 onLongPress={() => handleDayLongPress(cell.day)}
@@ -260,8 +302,9 @@ export default function CalendarView({
                 <Text
                   style={[
                     styles.dayNumber,
-                    isToday && styles.dayNumberToday,
-                    cell.hasActivity && styles.dayNumberActive,
+                    { color: theme.textSecondary },
+                    isToday && { color: theme.primaryText, fontWeight: '900' },
+                    cell.hasActivity && { color: theme.text, fontWeight: '900' },
                   ]}
                 >
                   {cell.day}
@@ -269,19 +312,21 @@ export default function CalendarView({
 
                 <View style={styles.badgeBox}>
                   {hasFullGuardia ? (
-                    <StarBadgeVectorIcon size={20} color="#6D12EB" />
+                    <StarBadgeVectorIcon size={20} color={theme.isDark ? '#B28AFF' : '#6D12EB'} />
                   ) : hasGuardia ? (
-                    <ShieldVectorIcon size={20} color="#1D54E8" />
+                    <ShieldVectorIcon size={20} color={theme.isDark ? '#669BFF' : '#1D54E8'} />
                   ) : hasSpecial ? (
-                    <SpecialSparkVectorIcon size={20} color="#E03125" />
+                    <SpecialSparkVectorIcon size={20} color={theme.isDark ? '#FF7870' : '#E03125'} />
                   ) : hasWeekendMark ? (
-                    <WeekendSunVectorIcon size={20} color="#D91FA6" />
+                    <WeekendSunVectorIcon size={20} color={theme.isDark ? '#FF75D8' : '#D91FA6'} />
                   ) : hasOvertime ? (
-                    <OvertimeBoltVectorIcon size={18} color="#D97706" />
+                    <OvertimeBoltVectorIcon size={18} color={theme.overtime} />
                   ) : null}
 
                   {hasOvertime && (
-                    <Text style={styles.overtimeText}>+{rec.overtimeHours}h</Text>
+                    <Text style={[styles.overtimeText, { color: theme.overtime }]}>
+                      +{rec.overtimeHours}h
+                    </Text>
                   )}
                 </View>
               </TouchableOpacity>
@@ -290,11 +335,11 @@ export default function CalendarView({
         </View>
       </View>
 
-      {/* Paleta estilo "Payment List" de Figma abajo del calendario */}
+      {/* Paleta estilo "Payment List" debajo del calendario */}
       <View style={styles.paymentListBlock}>
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Elige qué marcar</Text>
-          <Text style={styles.sectionHint}>1 toque en el día</Text>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>Elige qué marcar</Text>
+          <Text style={[styles.sectionHint, { color: theme.primaryText }]}>1 toque en el día</Text>
         </View>
 
         <ScrollView
@@ -317,10 +362,11 @@ export default function CalendarView({
                 <View
                   style={[
                     styles.toolIconBox,
-                    isSelected && [
-                      styles.toolIconBoxActive,
-                      { borderColor: COLORS.primary },
-                    ],
+                    { backgroundColor: theme.surfaceLight },
+                    isSelected && {
+                      backgroundColor: theme.primaryBg,
+                      borderColor: theme.primaryText,
+                    },
                   ]}
                 >
                   {tool.renderIcon()}
@@ -328,7 +374,8 @@ export default function CalendarView({
                 <Text
                   style={[
                     styles.toolLabel,
-                    isSelected && { color: COLORS.primary, fontWeight: '800' },
+                    { color: theme.textSecondary },
+                    isSelected && { color: theme.primaryText, fontWeight: '800' },
                   ]}
                   numberOfLines={1}
                 >
@@ -361,12 +408,10 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
   },
   sectionHint: {
     fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.primary,
+    fontWeight: '700',
   },
   paletteScroll: {
     flexDirection: 'row',
@@ -381,24 +426,18 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 18,
-    backgroundColor: '#EDEDF6',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
     borderColor: 'transparent',
     marginBottom: 6,
   },
-  toolIconBoxActive: {
-    backgroundColor: '#E8DCFF',
-  },
   toolLabel: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.textSecondary,
     textAlign: 'center',
   },
   calendarCard: {
-    backgroundColor: '#FFFFFF',
     borderRadius: 22,
     marginHorizontal: 16,
     padding: 16,
@@ -414,14 +453,12 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F5F5FA',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.text,
     letterSpacing: -0.2,
   },
   presetRow: {
@@ -446,7 +483,6 @@ const styles = StyleSheet.create({
   weekdaysRow: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F1F7',
     paddingBottom: 8,
     marginBottom: 8,
   },
@@ -457,10 +493,6 @@ const styles = StyleSheet.create({
   weekdayText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textMuted,
-  },
-  weekendHeader: {
-    color: '#EC38BC',
   },
   grid: {
     flexDirection: 'row',
@@ -474,60 +506,13 @@ const styles = StyleSheet.create({
     width: '14.28%',
     height: 56,
     padding: 3,
-    borderWidth: 1,
     borderRadius: 12,
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  dayCellDefault: {
-    backgroundColor: '#F6F6FB',
-    borderColor: '#FFFFFF',
-  },
-  dayCellWeekend: {
-    backgroundColor: '#FCECF6',
-    borderColor: '#FFFFFF',
-  },
-  dayCellGuard: {
-    backgroundColor: '#D6E6FF',
-    borderColor: '#2E66F5',
-    borderWidth: 1.5,
-  },
-  dayCellFullGuard: {
-    backgroundColor: '#E5D4FF',
-    borderColor: '#7A1CF7',
-    borderWidth: 1.5,
-  },
-  dayCellSpecial: {
-    backgroundColor: '#FFDAD6',
-    borderColor: '#F04438',
-    borderWidth: 1.5,
-  },
-  dayCellWeekendMark: {
-    backgroundColor: '#FAD4EE',
-    borderColor: '#EC38BC',
-    borderWidth: 1.5,
-  },
-  dayCellOvertime: {
-    backgroundColor: '#FDE8C4',
-    borderColor: '#D97706',
-    borderWidth: 1.5,
-  },
-  dayCellToday: {
-    borderColor: COLORS.primary,
-    borderWidth: 2,
-  },
   dayNumber: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textSecondary,
-  },
-  dayNumberToday: {
-    color: COLORS.primary,
-    fontWeight: '900',
-  },
-  dayNumberActive: {
-    color: COLORS.text,
-    fontWeight: '900',
   },
   badgeBox: {
     alignItems: 'center',
@@ -536,6 +521,5 @@ const styles = StyleSheet.create({
   overtimeText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#D97706',
   },
 });

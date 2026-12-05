@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,7 @@ import {
   AppState,
 } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
-import { COLORS, DEFAULT_SETTINGS } from './constants/theme';
+import { COLORS, DEFAULT_SETTINGS, getThemeColors } from './constants/theme';
 import {
   getSettings,
   saveSettings,
@@ -46,18 +46,21 @@ export default function App() {
   const [month, setMonth] = useState(today.getMonth());
   const [records, setRecords] = useState({});
 
+  const isDark = !!settings?.darkMode;
+  const theme = useMemo(() => getThemeColors(isDark), [isDark]);
+
   const applyImmersiveNavBar = useCallback(() => {
     if (Platform.OS === 'android') {
       try {
         NavigationBar.setVisibilityAsync('hidden');
         NavigationBar.setBehaviorAsync('overlay-swipe');
-        NavigationBar.setBackgroundColorAsync('#FFFFFF');
-        NavigationBar.setButtonStyleAsync('dark');
+        NavigationBar.setBackgroundColorAsync(isDark ? '#16132B' : '#FFFFFF');
+        NavigationBar.setButtonStyleAsync(isDark ? 'light' : 'dark');
       } catch (e) {
         console.log('Error configurando NavigationBar inmersivo:', e);
       }
     }
-  }, []);
+  }, [isDark]);
 
   useEffect(() => {
     applyImmersiveNavBar();
@@ -220,38 +223,41 @@ export default function App() {
     handleSwitchTab('calculator');
   };
 
-  const isLightHeader = activeTab === 'stats';
+  const isLightHeader = activeTab === 'stats' && !isDark;
+  const statusBarBg = activeTab === 'stats' ? theme.surface : '#1B034D';
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
+      <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
         <StatusBar barStyle="light-content" backgroundColor="#1B034D" />
-        <View style={styles.loadingIconCircle}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+        <View style={[styles.loadingIconCircle, { backgroundColor: theme.primaryBg }]}>
+          <ActivityIndicator size="large" color={theme.primaryText} />
         </View>
-        <Text style={styles.loadingText}>Cargando Calculadora Salarial...</Text>
+        <Text style={[styles.loadingText, { color: theme.textSecondary }]}>
+          Cargando Calculadora Salarial...
+        </Text>
       </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.surface }]}>
       {/* Espaciador superior exclusivo para StatusBar en Android para evitar tintar el fondo inferior */}
       {Platform.OS === 'android' && (
         <View
           style={{
             height: StatusBar.currentHeight || 0,
-            backgroundColor: isLightHeader ? '#FFFFFF' : '#1B034D',
+            backgroundColor: statusBarBg,
           }}
         />
       )}
       <StatusBar
         barStyle={isLightHeader ? 'dark-content' : 'light-content'}
-        backgroundColor={isLightHeader ? '#FFFFFF' : '#1B034D'}
+        backgroundColor={statusBarBg}
         translucent={false}
       />
 
-      <View style={styles.mainContainer}>
+      <View style={[styles.mainContainer, { backgroundColor: theme.background }]}>
         {activeTab === 'calculator' && (
           <HomeScreen
             settings={settings}
@@ -267,6 +273,7 @@ export default function App() {
             onSaveMultipleDays={handleSaveMultipleDays}
             onClearMonth={handleClearMonth}
             onSaveSettings={handleSaveSettings}
+            theme={theme}
           />
         )}
 
@@ -278,6 +285,7 @@ export default function App() {
             records={records}
             bcvRate={bcvData.rate}
             onOpenReceipt={() => setReceiptVisible(true)}
+            theme={theme}
           />
         )}
 
@@ -291,6 +299,7 @@ export default function App() {
             onClearMonth={handleClearMonth}
             onSaveDay={handleSaveDay}
             onSelectDay={handleSelectDayFromList}
+            theme={theme}
           />
         )}
 
@@ -302,6 +311,7 @@ export default function App() {
             onRefreshBcv={handleRefreshBcv}
             onSaveManualBcv={handleSaveManualBcv}
             onSaveSettings={handleSaveSettings}
+            theme={theme}
           />
         )}
       </View>
@@ -311,7 +321,8 @@ export default function App() {
         activeTab={activeTab}
         onSwitchTab={handleSwitchTab}
         onOpenReceipt={() => setReceiptVisible(true)}
-        topBgColor={activeTab === 'stats' ? '#FFFFFF' : COLORS.background}
+        topBgColor={activeTab === 'stats' ? theme.surface : theme.background}
+        theme={theme}
       />
 
       {/* Comprobante / Receipt estilo Figma para revisar y enviar por WhatsApp */}
@@ -323,6 +334,7 @@ export default function App() {
         records={records}
         bcvRate={bcvData.rate}
         onClose={() => setReceiptVisible(false)}
+        theme={theme}
       />
     </SafeAreaView>
   );

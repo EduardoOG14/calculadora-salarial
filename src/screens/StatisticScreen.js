@@ -25,13 +25,19 @@ export default function StatisticScreen({
   records,
   bcvRate = 0,
   onOpenReceipt,
+  theme = COLORS,
 }) {
   const [chartData, setChartData] = useState([]);
+  const [selectedYear, setSelectedYear] = useState(year);
+  const [yearlyMonths, setYearlyMonths] = useState([]);
+
+  useEffect(() => {
+    setSelectedYear(year);
+  }, [year]);
 
   const calculation = calculateSalary(settings, records, year, month);
   const grandTotalVES = bcvRate > 0 ? calculation.grandTotal * bcvRate : 0;
 
-  // Cargar los últimos 6 meses desde AsyncStorage para mostrar datos reales en la gráfica
   useEffect(() => {
     let active = true;
     async function loadSixMonths() {
@@ -60,7 +66,47 @@ export default function StatisticScreen({
     };
   }, [year, month, records, settings]);
 
-  // Calcular escala máxima de la gráfica
+  useEffect(() => {
+    let active = true;
+    async function loadYearBreakdown() {
+      const monthsList = [];
+      for (let m = 0; m < 12; m++) {
+        const isCurrentMonth = selectedYear === year && m === month;
+        const recs = isCurrentMonth ? records : await getMonthRecords(selectedYear, m);
+        const calc = calculateSalary(settings, recs, selectedYear, m);
+        const guardCount =
+          (calc.totalGuardDays || 0) +
+          (calc.totalFullGuardDays || 0) +
+          (calc.totalSpecialDays || 0) +
+          (calc.totalWeekendDays || 0);
+        monthsList.push({
+          monthIndex: m,
+          name: MONTH_NAMES[m],
+          baseSalary: calc.baseSalary || 0,
+          extrasTotalPay: calc.extrasTotalPay || 0,
+          grandTotal: calc.grandTotal || 0,
+          guardCount,
+          overtimeHours: calc.totalOvertimeHours || 0,
+          isCurrentMonth,
+        });
+      }
+      if (active) setYearlyMonths(monthsList);
+    }
+    loadYearBreakdown();
+    return () => {
+      active = false;
+    };
+  }, [selectedYear, year, month, records, settings]);
+
+  const annualTotals = yearlyMonths.reduce(
+    (acc, item) => ({
+      base: acc.base + item.baseSalary,
+      extras: acc.extras + item.extrasTotalPay,
+      total: acc.total + item.grandTotal,
+    }),
+    { base: 0, extras: 0, total: 0 }
+  );
+
   const maxVal = Math.max(
     100,
     ...chartData.map((d) => Math.max(d.base, d.extras, d.total))
@@ -80,34 +126,52 @@ export default function StatisticScreen({
   const plotHeight = plotBottom - plotTop;
   const groupWidth = (chartWidth - plotLeft - 8) / Math.max(chartData.length, 1);
 
+  const baseBarColor = theme.isDark ? '#D5CCFA' : '#170636';
+  const extrasBarColor = theme.isDark ? '#8C3DFF' : '#741CF5';
+  const gridColor = theme.isDark ? '#2D2754' : '#E8E8F0';
+
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: theme.surface }]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
-      {/* Encabezado limpio estilo Statistic de Figma */}
-      <Text style={styles.screenTitle}>Estadísticas</Text>
+      <Text style={[styles.screenTitle, { color: theme.text }]}>Estadísticas</Text>
 
-      {/* Balance Total */}
       <View style={styles.balanceHeader}>
-        <Text style={styles.balanceLabel}>Total {MONTH_NAMES[month]} {year}</Text>
-        <Text style={styles.balanceValue}>{formatUSD(calculation.grandTotal)}</Text>
+        <Text style={[styles.balanceLabel, { color: theme.textSecondary }]}>
+          Total {MONTH_NAMES[month]} {year}
+        </Text>
+        <Text style={[styles.balanceValue, { color: theme.isDark ? '#FFFFFF' : '#170636' }]}>
+          {formatUSD(calculation.grandTotal)}
+        </Text>
         {bcvRate > 0 && (
-          <Text style={styles.balanceVES}>≈ {formatVES(grandTotalVES)}</Text>
+          <Text style={[styles.balanceVES, { color: theme.primaryText }]}>
+            ≈ {formatVES(grandTotalVES)}
+          </Text>
         )}
       </View>
 
-      {/* Cabecera de la gráfica + Pill desplegable */}
       <View style={styles.overviewRow}>
-        <Text style={styles.overviewTitle}>Resumen</Text>
-        <TouchableOpacity style={styles.monthPill} onPress={onOpenReceipt} activeOpacity={0.75}>
-          <Text style={styles.monthPillText}>{MONTH_NAMES[month].slice(0, 3)} {year}</Text>
-          <MaterialCommunityIcons name="chevron-down" size={16} color={COLORS.text} />
+        <Text style={[styles.overviewTitle, { color: theme.text }]}>Resumen</Text>
+        <TouchableOpacity
+          style={[
+            styles.monthPill,
+            {
+              borderColor: theme.borderLight,
+              backgroundColor: theme.isDark ? theme.surfaceLight : 'transparent',
+            },
+          ]}
+          onPress={onOpenReceipt}
+          activeOpacity={0.75}
+        >
+          <Text style={[styles.monthPillText, { color: theme.text }]}>
+            {MONTH_NAMES[month].slice(0, 3)} {year}
+          </Text>
+          <MaterialCommunityIcons name="chevron-down" size={16} color={theme.text} />
         </TouchableOpacity>
       </View>
 
-      {/* Gráfica de barras verticales redondeadas idéntica a Figma */}
       <View style={styles.chartWrapper}>
         <Svg width="100%" height={chartHeight} viewBox={`0 0 ${chartWidth} ${chartHeight}`}>
           {[0, 0.33, 0.66, 1].map((step, i) => {
@@ -120,7 +184,7 @@ export default function StatisticScreen({
                   y={yPos + 4}
                   fontSize="10"
                   fontWeight="600"
-                  fill="#9292A0"
+                  fill={theme.textMuted}
                   textAnchor="end"
                 >
                   ${formatAxisLabel(labelVal)}
@@ -130,7 +194,7 @@ export default function StatisticScreen({
                   y1={yPos}
                   x2={chartWidth - 6}
                   y2={yPos}
-                  stroke="#E8E8F0"
+                  stroke={gridColor}
                   strokeWidth="1"
                   strokeDasharray="4 4"
                 />
@@ -146,31 +210,28 @@ export default function StatisticScreen({
 
             return (
               <React.Fragment key={idx}>
-                {/* Barra Púrpura Eléctrico: Extras / Guardias */}
                 <Rect
                   x={cx - barW - 2}
                   y={plotBottom - extrasH}
                   width={barW}
                   height={extrasH}
                   rx={4.5}
-                  fill="#741CF5"
+                  fill={extrasBarColor}
                 />
-                {/* Barra Midnight Indigo: Sueldo Base */}
                 <Rect
                   x={cx + 2}
                   y={plotBottom - baseH}
                   width={barW}
                   height={baseH}
                   rx={4.5}
-                  fill="#170636"
+                  fill={baseBarColor}
                 />
-                {/* Etiqueta de Mes */}
                 <SvgText
                   x={cx}
                   y={chartHeight - 6}
                   fontSize="11"
                   fontWeight="600"
-                  fill="#8D8D9B"
+                  fill={theme.textSecondary}
                   textAnchor="middle"
                 >
                   {d.label}
@@ -180,23 +241,25 @@ export default function StatisticScreen({
           })}
         </Svg>
 
-        {/* Leyenda de la gráfica */}
         <View style={styles.legendRow}>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: '#170636' }]} />
-            <Text style={styles.legendText}>Sueldo Base</Text>
+            <View style={[styles.legendDot, { backgroundColor: baseBarColor }]} />
+            <Text style={[styles.legendText, { color: theme.textSecondary }]}>Sueldo Base</Text>
           </View>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: '#741CF5' }]} />
-            <Text style={styles.legendText}>Guardias y Extras</Text>
+            <View style={[styles.legendDot, { backgroundColor: extrasBarColor }]} />
+            <Text style={[styles.legendText, { color: theme.textSecondary }]}>Guardias y Extras</Text>
           </View>
         </View>
       </View>
 
-      {/* Dos tarjetas con degradado y flecha gigante de Figma (Día 1 & Día 15) */}
       <View style={styles.statCardsRow}>
-        {/* Pago Día 1 (Midnight Indigo) */}
-        <View style={styles.statCard}>
+        <View
+          style={[
+            styles.statCard,
+            theme.isDark && { borderWidth: 1, borderColor: '#362B66' },
+          ]}
+        >
           <FigmaStatCardBackground variant="midnight" />
           <View style={styles.statCardIconCircle}>
             <MaterialCommunityIcons name="arrow-down" size={18} color="#170636" />
@@ -210,7 +273,6 @@ export default function StatisticScreen({
           </View>
         </View>
 
-        {/* Pago Día 15 (Electric Purple) */}
         <View style={styles.statCard}>
           <FigmaStatCardBackground variant="violet" />
           <View style={styles.statCardIconCircle}>
@@ -225,6 +287,172 @@ export default function StatisticScreen({
           </View>
         </View>
       </View>
+
+      {/* Desglose anual de todos los meses */}
+      <View style={styles.annualSection}>
+        <View style={styles.annualHeaderRow}>
+          <View>
+            <Text style={[styles.annualTitle, { color: theme.text }]}>Desglose por Año</Text>
+            <Text style={[styles.annualSubtitle, { color: theme.textSecondary }]}>
+              Salario base y guardias mes a mes
+            </Text>
+          </View>
+
+          <View
+            style={[
+              styles.yearSelectorPill,
+              {
+                backgroundColor: theme.surfaceLight,
+                borderColor: theme.borderLight,
+              },
+            ]}
+          >
+            <TouchableOpacity
+              onPress={() => setSelectedYear((prev) => prev - 1)}
+              style={styles.yearArrowBtn}
+              activeOpacity={0.7}
+            >
+              <MaterialCommunityIcons name="chevron-left" size={20} color={theme.text} />
+            </TouchableOpacity>
+            <Text style={[styles.yearSelectorText, { color: theme.text }]}>
+              {selectedYear}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setSelectedYear((prev) => prev + 1)}
+              style={styles.yearArrowBtn}
+              activeOpacity={0.7}
+            >
+              <MaterialCommunityIcons name="chevron-right" size={20} color={theme.text} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Tarjeta resumen del año */}
+        <View
+          style={[
+            styles.annualSummaryCard,
+            {
+              backgroundColor: theme.isDark ? '#201B40' : '#F4F1FE',
+              borderColor: theme.isDark ? '#3A316B' : '#E3D8FD',
+            },
+          ]}
+        >
+          <View style={styles.annualSummaryTop}>
+            <Text style={[styles.annualSummaryLabel, { color: theme.textSecondary }]}>
+              Acumulado {selectedYear}
+            </Text>
+            <Text style={[styles.annualSummaryTotal, { color: theme.text }]}>
+              {formatUSD(annualTotals.total)}
+            </Text>
+          </View>
+          <View style={[styles.annualSummaryDivider, { backgroundColor: theme.borderLight }]} />
+          <View style={styles.annualSummaryMetrics}>
+            <View style={styles.annualSummaryMetricCol}>
+              <Text style={[styles.metricCaption, { color: theme.textMuted }]}>Salario Base Anual</Text>
+              <Text style={[styles.metricValueBase, { color: theme.text }]}>
+                {formatUSD(annualTotals.base)}
+              </Text>
+            </View>
+            <View style={styles.annualSummaryMetricCol}>
+              <Text style={[styles.metricCaption, { color: theme.textMuted }]}>Guardias y Extras</Text>
+              <Text style={[styles.metricValueGuard, { color: theme.primaryText }]}>
+                +{formatUSD(annualTotals.extras)}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Lista de los 12 meses */}
+        <View style={styles.monthsList}>
+          {yearlyMonths.map((item) => {
+            const hasActivity = item.extrasTotalPay > 0;
+            return (
+              <View
+                key={item.monthIndex}
+                style={[
+                  styles.monthCard,
+                  {
+                    backgroundColor: theme.surfaceCard,
+                    borderColor: item.isCurrentMonth ? theme.primary : theme.borderLight,
+                  },
+                  item.isCurrentMonth && styles.monthCardActive,
+                ]}
+              >
+                <View style={styles.monthCardHeader}>
+                  <View style={styles.monthNameRow}>
+                    <Text style={[styles.monthNameText, { color: theme.text }]}>
+                      {item.name}
+                    </Text>
+                    {item.isCurrentMonth && (
+                      <View
+                        style={[
+                          styles.currentBadge,
+                          { backgroundColor: theme.primaryBg },
+                        ]}
+                      >
+                        <Text style={[styles.currentBadgeText, { color: theme.primaryText }]}>
+                          Actual
+                        </Text>
+                      </View>
+                    )}
+                    {(item.guardCount > 0 || item.overtimeHours > 0) && (
+                      <View
+                        style={[
+                          styles.activityBadge,
+                          {
+                            backgroundColor: theme.isDark
+                              ? 'rgba(139, 92, 246, 0.16)'
+                              : '#EFE9FE',
+                          },
+                        ]}
+                      >
+                        <Text style={[styles.activityBadgeText, { color: theme.primaryText }]}>
+                          {item.guardCount > 0 ? `${item.guardCount}G` : ''}
+                          {item.guardCount > 0 && item.overtimeHours > 0 ? ' · ' : ''}
+                          {item.overtimeHours > 0 ? `${item.overtimeHours}h` : ''}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <Text style={[styles.monthTotalText, { color: theme.text }]}>
+                    {formatUSD(item.grandTotal)}
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.monthMetricsRow,
+                    { borderTopColor: theme.border },
+                  ]}
+                >
+                  <View style={styles.monthMetricCol}>
+                    <Text style={[styles.monthMetricLabel, { color: theme.textMuted }]}>
+                      Salario Base
+                    </Text>
+                    <Text style={[styles.monthMetricValue, { color: theme.textSecondary }]}>
+                      {formatUSD(item.baseSalary)}
+                    </Text>
+                  </View>
+                  <View style={[styles.monthMetricCol, styles.monthMetricRight]}>
+                    <Text style={[styles.monthMetricLabel, { color: theme.textMuted }]}>
+                      Guardias y Extras
+                    </Text>
+                    <Text
+                      style={[
+                        styles.monthMetricValue,
+                        { color: hasActivity ? theme.primaryText : theme.textMuted },
+                      ]}
+                    >
+                      {hasActivity ? `+${formatUSD(item.extrasTotalPay)}` : formatUSD(0)}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      </View>
     </ScrollView>
   );
 }
@@ -232,7 +460,6 @@ export default function StatisticScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -242,7 +469,6 @@ const styles = StyleSheet.create({
   screenTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: COLORS.text,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -252,19 +478,16 @@ const styles = StyleSheet.create({
   balanceLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.textSecondary,
   },
   balanceValue: {
     fontSize: 32,
     fontWeight: '800',
-    color: '#170636',
     letterSpacing: -0.6,
     marginTop: 4,
   },
   balanceVES: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.primary,
     marginTop: 2,
   },
   overviewRow: {
@@ -276,13 +499,11 @@ const styles = StyleSheet.create({
   overviewTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: COLORS.text,
   },
   monthPill: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E5EF',
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 7,
@@ -291,7 +512,6 @@ const styles = StyleSheet.create({
   monthPillText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.text,
   },
   chartWrapper: {
     marginBottom: 22,
@@ -315,7 +535,6 @@ const styles = StyleSheet.create({
   legendText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
   },
   statCardsRow: {
     flexDirection: 'row',
@@ -341,7 +560,7 @@ const styles = StyleSheet.create({
   statCardTitle: {
     fontSize: 12,
     fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.78)',
+    color: 'rgba(255, 255, 255, 0.84)',
   },
   statCardAmount: {
     fontSize: 20,
@@ -353,7 +572,159 @@ const styles = StyleSheet.create({
   statCardVES: {
     fontSize: 10,
     fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.76)',
+    color: 'rgba(255, 255, 255, 0.82)',
+    marginTop: 2,
+  },
+  annualSection: {
+    marginTop: 28,
+  },
+  annualHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  annualTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+  },
+  annualSubtitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  yearSelectorPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 18,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    gap: 4,
+  },
+  yearArrowBtn: {
+    padding: 4,
+    borderRadius: 12,
+  },
+  yearSelectorText: {
+    fontSize: 14,
+    fontWeight: '800',
+    minWidth: 44,
+    textAlign: 'center',
+  },
+  annualSummaryCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 15,
+    marginBottom: 14,
+  },
+  annualSummaryTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  annualSummaryLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  annualSummaryTotal: {
+    fontSize: 19,
+    fontWeight: '800',
+  },
+  annualSummaryDivider: {
+    height: 1,
+    marginVertical: 10,
+  },
+  annualSummaryMetrics: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  annualSummaryMetricCol: {
+    flex: 1,
+  },
+  metricCaption: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  metricValueBase: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  metricValueGuard: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  monthsList: {
+    gap: 10,
+  },
+  monthCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  monthCardActive: {
+    borderWidth: 1.5,
+  },
+  monthCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  monthNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+  },
+  monthNameText: {
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  currentBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+  },
+  currentBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  activityBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+  },
+  activityBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  monthTotalText: {
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  monthMetricsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    paddingTop: 9,
+  },
+  monthMetricCol: {
+    flex: 1,
+  },
+  monthMetricRight: {
+    alignItems: 'flex-end',
+  },
+  monthMetricLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  monthMetricValue: {
+    fontSize: 13,
+    fontWeight: '700',
     marginTop: 2,
   },
 });
