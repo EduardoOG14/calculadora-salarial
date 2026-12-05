@@ -25,61 +25,183 @@ function polarToCartesian(cx, cy, r, angleInDegrees) {
   };
 }
 
-function buildWedgePath(cx, cy, r, startAngle, endAngle) {
-  const start = polarToCartesian(cx, cy, r, endAngle);
-  const end = polarToCartesian(cx, cy, r, startAngle);
+function buildArcPath(cx, cy, r, startAngle, endAngle) {
+  const start = polarToCartesian(cx, cy, r, startAngle);
+  const end = polarToCartesian(cx, cy, r, endAngle);
   const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
   return [
-    'M', cx, cy,
-    'L', start.x, start.y,
-    'A', r, r, 0, largeArcFlag, 0, end.x, end.y,
-    'Z',
+    'M', start.x, start.y,
+    'A', r, r, 0, largeArcFlag, 1, end.x, end.y,
   ].join(' ');
 }
 
-function MonthlyPieChart({ segments, total, size = 148, separatorColor, emptyColor }) {
-  const radius = size / 2 - 4;
-  const cx = size / 2;
-  const cy = size / 2;
+function MonthlyArcGauge({
+  segments,
+  total,
+  totalFormatted,
+  subtitle,
+  bcvSubtitle,
+  centerBg,
+  emptyTrackColor,
+  dotColor,
+  textColor,
+  subTextColor,
+}) {
+  const width = 250;
+  const height = 138;
+  const cx = width / 2;
+  const cy = 122;
+  const radius = 94;
+  const strokeWidth = 14;
+  const dotRadius = radius - 18;
+  const dotAngles = Array.from({ length: 19 }, (_, idx) => -86 + (idx * 172) / 18);
+
   const activeSegments = segments.filter((s) => s.value > 0);
+  const arcSegments = [];
 
-  if (total <= 0 || activeSegments.length === 0) {
-    return (
-      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <Circle cx={cx} cy={cy} r={radius} fill={emptyColor} />
-      </Svg>
-    );
+  if (total > 0 && activeSegments.length === 1) {
+    arcSegments.push({
+      ...activeSegments[0],
+      startAngle: -90,
+      endAngle: 90,
+      midAngle: 0,
+    });
+  } else if (total > 0 && activeSegments.length >= 2) {
+    const gapDeg = 12;
+    const totalUsable = 180 - (activeSegments.length - 1) * gapDeg;
+    const minDeg = Math.min(10, Math.floor(totalUsable / (activeSegments.length * 2)));
+    const distributable = totalUsable - activeSegments.length * minDeg;
+
+    let cursor = -90;
+    activeSegments.forEach((seg, idx) => {
+      const sweep = minDeg + distributable * (seg.value / total);
+      const startAngle = cursor;
+      const endAngle = idx === activeSegments.length - 1 ? 90 : startAngle + sweep;
+      arcSegments.push({
+        ...seg,
+        startAngle,
+        endAngle,
+        midAngle: (startAngle + endAngle) / 2,
+      });
+      cursor = endAngle + gapDeg;
+    });
   }
 
-  if (activeSegments.length === 1) {
-    return (
-      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <Circle cx={cx} cy={cy} r={radius} fill={activeSegments[0].color} />
-      </Svg>
-    );
-  }
+  const markerSegment =
+    arcSegments.length >= 2 ? arcSegments.find((s) => s.key !== 'base') || arcSegments[1] : null;
+  const markerPos = markerSegment
+    ? polarToCartesian(cx, cy, radius, markerSegment.midAngle)
+    : null;
 
-  let currentAngle = 0;
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      {activeSegments.map((seg) => {
-        const sweep = (seg.value / total) * 360;
-        const nextAngle = currentAngle + sweep;
-        const d = buildWedgePath(cx, cy, radius, currentAngle, nextAngle);
-        currentAngle = nextAngle;
-        return (
-          <Path
-            key={seg.key}
-            d={d}
-            fill={seg.color}
-            stroke={separatorColor}
-            strokeWidth="2"
-          />
-        );
-      })}
-    </Svg>
+    <View style={gaugeStyles.container}>
+      <View style={[gaugeStyles.svgBox, { width, height }]}>
+        <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+          {/* Pista punteada interior */}
+          {dotAngles.map((deg, idx) => {
+            const pt = polarToCartesian(cx, cy, dotRadius, deg);
+            return (
+              <Circle
+                key={idx}
+                cx={pt.x}
+                cy={pt.y}
+                r={1.5}
+                fill={dotColor}
+                opacity={0.45}
+              />
+            );
+          })}
+
+          {/* Pista vacía si total es 0 */}
+          {arcSegments.length === 0 ? (
+            <Path
+              d={buildArcPath(cx, cy, radius, -90, 90)}
+              fill="none"
+              stroke={emptyTrackColor}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+            />
+          ) : (
+            arcSegments.map((seg) => (
+              <Path
+                key={seg.key}
+                d={buildArcPath(cx, cy, radius, seg.startAngle, seg.endAngle)}
+                fill="none"
+                stroke={seg.color}
+                strokeWidth={strokeWidth}
+                strokeLinecap="round"
+              />
+            ))
+          )}
+
+          {/* Indicador tipo nodo circular en el tramo de guardias */}
+          {markerPos && markerSegment && (
+            <>
+              <Circle
+                cx={markerPos.x}
+                cy={markerPos.y}
+                r={10.5}
+                fill={markerSegment.color}
+              />
+              <Circle
+                cx={markerPos.x}
+                cy={markerPos.y}
+                r={4.5}
+                fill={centerBg}
+              />
+            </>
+          )}
+        </Svg>
+
+        <View style={gaugeStyles.centerAmountBox} pointerEvents="none">
+          <Text style={[gaugeStyles.centerAmount, { color: textColor }]} numberOfLines={1}>
+            {totalFormatted}
+          </Text>
+        </View>
+      </View>
+
+      <Text style={[gaugeStyles.subtitle, { color: textColor }]}>{subtitle}</Text>
+      {!!bcvSubtitle && (
+        <Text style={[gaugeStyles.bcvSubtitle, { color: subTextColor }]}>{bcvSubtitle}</Text>
+      )}
+    </View>
   );
 }
+
+const gaugeStyles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+    paddingTop: 4,
+    paddingBottom: 8,
+  },
+  svgBox: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  centerAmountBox: {
+    position: 'absolute',
+    bottom: 8,
+    left: 24,
+    right: 24,
+    alignItems: 'center',
+  },
+  centerAmount: {
+    fontSize: 25,
+    fontWeight: '900',
+    letterSpacing: -0.6,
+  },
+  subtitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  bcvSubtitle: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+});
 
 export default function StatisticScreen({
   settings,
@@ -254,7 +376,7 @@ export default function StatisticScreen({
             const hasActivity = item.extrasTotalPay > 0;
             const isExpanded = expandedMonth === item.monthIndex;
 
-            const baseColor = theme.isDark ? '#DDD6FE' : '#1A0940';
+            const baseColor = theme.isDark ? '#9F8BFF' : '#856BF7';
             const piePanelBg = theme.isDark ? '#15112A' : '#F8F7FC';
             const pieSegments = [
               {
@@ -410,69 +532,73 @@ export default function StatisticScreen({
                       },
                     ]}
                   >
-                    <Text style={[styles.expandedTitle, { color: theme.text }]}>
-                      Distribución del Total ({formatUSD(item.grandTotal)})
-                    </Text>
-                    {bcvRate > 0 && (
-                      <Text style={[styles.expandedVes, { color: theme.primaryText }]}>
-                        ≈ {formatVES(item.grandTotal * bcvRate)}
-                      </Text>
-                    )}
+                    <MonthlyArcGauge
+                      segments={pieSegments}
+                      total={item.grandTotal}
+                      totalFormatted={formatUSD(item.grandTotal)}
+                      subtitle={`Total ganado en ${item.name}`}
+                      bcvSubtitle={
+                        bcvRate > 0
+                          ? `Equivalente BCV: ${formatVES(item.grandTotal * bcvRate)}`
+                          : `${item.guardCount} guardias · ${item.overtimeHours} hrs extras`
+                      }
+                      centerBg={piePanelBg}
+                      emptyTrackColor={theme.surfaceLight}
+                      dotColor={theme.textMuted}
+                      textColor={theme.text}
+                      subTextColor={theme.textSecondary}
+                    />
 
-                    {/* Torta SVG + Resumen principal Base vs Guardias */}
-                    <View style={styles.pieRow}>
-                      <View style={styles.pieWrapper}>
-                        <MonthlyPieChart
-                          segments={pieSegments}
-                          total={item.grandTotal}
-                          size={136}
-                          separatorColor={piePanelBg}
-                          emptyColor={theme.surfaceLight}
-                        />
+                    {/* Comparativa Salario Base vs Total Guardias */}
+                    <View
+                      style={[
+                        styles.splitCardsRow,
+                        {
+                          backgroundColor: theme.surfaceCard,
+                          borderColor: theme.border,
+                        },
+                      ]}
+                    >
+                      <View style={styles.summarySplitItem}>
+                        <View style={styles.legendLabelRow}>
+                          <View style={[styles.legendDot, { backgroundColor: baseColor }]} />
+                          <Text style={[styles.splitLabel, { color: theme.text }]}>
+                            Salario Base
+                          </Text>
+                        </View>
+                        <Text style={[styles.splitAmount, { color: theme.text }]}>
+                          {formatUSD(item.baseSalary)}
+                        </Text>
+                        <Text style={[styles.splitPct, { color: theme.textMuted }]}>
+                          {basePct}% del total
+                        </Text>
                       </View>
 
-                      <View style={styles.pieMainSummary}>
-                        <View style={styles.summarySplitItem}>
-                          <View style={styles.legendLabelRow}>
-                            <View style={[styles.legendDot, { backgroundColor: baseColor }]} />
-                            <Text style={[styles.splitLabel, { color: theme.text }]}>
-                              Salario Base
-                            </Text>
-                          </View>
-                          <Text style={[styles.splitAmount, { color: theme.text }]}>
-                            {formatUSD(item.baseSalary)}
-                          </Text>
-                          <Text style={[styles.splitPct, { color: theme.textMuted }]}>
-                            {basePct}% del total
+                      <View
+                        style={[
+                          styles.splitVerticalDivider,
+                          { backgroundColor: theme.border },
+                        ]}
+                      />
+
+                      <View style={[styles.summarySplitItem, { alignItems: 'flex-end' }]}>
+                        <View style={styles.legendLabelRow}>
+                          <View style={[styles.legendDot, { backgroundColor: theme.primaryText }]} />
+                          <Text style={[styles.splitLabel, { color: theme.text }]}>
+                            Total Guardias
                           </Text>
                         </View>
-
-                        <View
+                        <Text
                           style={[
-                            styles.splitDivider,
-                            { backgroundColor: theme.border },
+                            styles.splitAmountRight,
+                            { color: hasActivity ? theme.primaryText : theme.textMuted },
                           ]}
-                        />
-
-                        <View style={styles.summarySplitItem}>
-                          <View style={styles.legendLabelRow}>
-                            <View style={[styles.legendDot, { backgroundColor: theme.primaryText }]} />
-                            <Text style={[styles.splitLabel, { color: theme.text }]}>
-                              Total Guardias
-                            </Text>
-                          </View>
-                          <Text
-                            style={[
-                              styles.splitAmount,
-                              { color: hasActivity ? theme.primaryText : theme.textMuted },
-                            ]}
-                          >
-                            +{formatUSD(item.extrasTotalPay)}
-                          </Text>
-                          <Text style={[styles.splitPct, { color: theme.textMuted }]}>
-                            {extrasPct}% del total
-                          </Text>
-                        </View>
+                        >
+                          +{formatUSD(item.extrasTotalPay)}
+                        </Text>
+                        <Text style={[styles.splitPctRight, { color: theme.textMuted }]}>
+                          {extrasPct}% del total
+                        </Text>
                       </View>
                     </View>
 
@@ -715,35 +841,21 @@ const styles = StyleSheet.create({
   },
   expandedBox: {
     marginTop: 12,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
-    padding: 13,
+    padding: 14,
   },
-  expandedTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  expandedVes: {
-    fontSize: 11,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  pieRow: {
+  splitCardsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 12,
-    gap: 14,
-  },
-  pieWrapper: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pieMainSummary: {
-    flex: 1,
-    justifyContent: 'center',
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginTop: 8,
   },
   summarySplitItem: {
-    paddingVertical: 4,
+    flex: 1,
   },
   legendLabelRow: {
     flexDirection: 'row',
@@ -762,7 +874,7 @@ const styles = StyleSheet.create({
   splitAmount: {
     fontSize: 16,
     fontWeight: '800',
-    marginTop: 2,
+    marginTop: 3,
     paddingLeft: 17,
   },
   splitPct: {
@@ -770,9 +882,19 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     paddingLeft: 17,
   },
-  splitDivider: {
-    height: 1,
-    marginVertical: 6,
+  splitAmountRight: {
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 3,
+  },
+  splitPctRight: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  splitVerticalDivider: {
+    width: 1,
+    alignSelf: 'stretch',
+    marginHorizontal: 10,
   },
   guardTypesSection: {
     marginTop: 12,
