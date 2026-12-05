@@ -29,6 +29,19 @@
     "plugins": [
       "expo-asset",
       "expo-font"
-    ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icon.png",
+      "name": "Calculadora Salarial",
+      "shortName": "Salario",
+      "description": "Calculadora salarial con guardias, horas extras y tasa BCV",
+      "themeColor": "#240B52",
+      "backgroundColor": "#240B52"
+    },
+    "experiments": {
+      "baseUrl": "/calculadora-salarial"
+    }
   }
 }

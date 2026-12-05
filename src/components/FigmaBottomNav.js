@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -25,7 +25,9 @@ export default function FigmaBottomNav({
   theme = COLORS,
 }) {
   const { width } = useWindowDimensions();
-  const W = Math.max(width, 320);
+  const [measuredWidth, setMeasuredWidth] = useState(0);
+  const fallbackWidth = Platform.OS === 'web' ? Math.min(width, 460) : width;
+  const W = Math.max(measuredWidth > 0 ? measuredWidth : fallbackWidth, 320);
   const TOP_OFFSET = 22;
   const BAR_HEIGHT = 78;
   const TOTAL_HEIGHT = TOP_OFFSET + BAR_HEIGHT;
@@ -41,7 +43,15 @@ export default function FigmaBottomNav({
   const inactiveColor = theme.textMuted;
 
   return (
-    <View style={[styles.wrapper, { height: TOTAL_HEIGHT, backgroundColor: theme.surface }]}>
+    <View
+      style={[styles.wrapper, { height: TOTAL_HEIGHT, backgroundColor: theme.surface }]}
+      onLayout={(e) => {
+        const w = e.nativeEvent?.layout?.width || 0;
+        if (w > 0 && Math.abs(w - measuredWidth) > 1) {
+          setMeasuredWidth(w);
+        }
+      }}
+    >
       <View
         style={[styles.topBackdrop, { height: TOP_OFFSET + 26, backgroundColor: resolvedTopBg }]}
         pointerEvents="none"

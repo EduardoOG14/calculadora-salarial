@@ -44,7 +44,6 @@ export async function fetchLiveBcvRate() {
       signal: controller.signal,
       headers: {
         'Accept': 'application/json',
-        'Cache-Control': 'no-cache',
       },
     });
     clearTimeout(timeoutId);

@@ -6,7 +6,6 @@ import {
   Modal,
   TouchableOpacity,
   ScrollView,
-  Share,
 } from 'react-native';
 import { COLORS, SHADOWS } from '../constants/theme';
 import {
@@ -16,6 +15,7 @@ import {
   formatVES,
   generateShareText,
 } from '../utils/calculator';
+import { shareSalaryText } from '../utils/platformActions';
 import {
   FigmaHeaderGradient,
   ReceiptSuccessCheckVector,
@@ -45,10 +45,7 @@ export default function ReceiptModal({
   const handleShareWhatsApp = async () => {
     try {
       const text = generateShareText(calculation, settings, year, month, bcvRate);
-      await Share.share({
-        message: text,
-        title: `Comprobante Salarial - ${MONTH_NAMES[month]} ${year}`,
-      });
+      await shareSalaryText(text, `Comprobante Salarial - ${MONTH_NAMES[month]} ${year}`);
     } catch (e) {
       console.log('Error compartiendo comprobante:', e);
     }

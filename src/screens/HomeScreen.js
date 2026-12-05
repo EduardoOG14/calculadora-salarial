@@ -3,7 +3,6 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  Share,
 } from 'react-native';
 import { COLORS } from '../constants/theme';
 import SalarySummaryCard from '../components/SalarySummaryCard';
@@ -15,6 +14,7 @@ import {
   generateShareText,
   MONTH_NAMES,
 } from '../utils/calculator';
+import { shareSalaryText } from '../utils/platformActions';
 
 export default function HomeScreen({
   settings,
@@ -118,10 +118,7 @@ export default function HomeScreen({
   const handleShareSummary = async () => {
     try {
       const text = generateShareText(calculation, settings, year, month, bcvRate);
-      await Share.share({
-        message: text,
-        title: `Resumen Salarial ${MONTH_NAMES[month]} ${year}`,
-      });
+      await shareSalaryText(text, `Resumen Salarial ${MONTH_NAMES[month]} ${year}`);
     } catch (error) {
       console.log('Error sharing:', error);
     }

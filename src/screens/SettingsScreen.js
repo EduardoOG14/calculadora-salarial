@@ -530,42 +530,68 @@ export default function SettingsScreen({
             <Text style={styles.saveBigBtnText}>Guardar Cambios</Text>
           </TouchableOpacity>
 
-          {/* 5. Actualizador In-App */}
+          {/* 5. Actualizador In-App (Android) / Guía PWA (Web / iPhone) */}
           <View style={styles.updateCard}>
             <View style={styles.updateHeader}>
-              <Text style={styles.updateTitle}>ACTUALIZACIONES DE LA APP</Text>
+              <Text style={styles.updateTitle}>
+                {Platform.OS === 'web' ? 'VERSIÓN WEB / IPHONE (PWA)' : 'ACTUALIZACIONES DE LA APP'}
+              </Text>
               <View style={styles.versionBadge}>
                 <Text style={styles.versionBadgeText}>v{APP_VERSION}</Text>
               </View>
             </View>
 
-            <TouchableOpacity
-              style={styles.updateCheckBtn}
-              onPress={handleCheckUpdates}
-              disabled={checkingUpdate}
-              activeOpacity={0.8}
-            >
-              {checkingUpdate ? (
-                <ActivityIndicator size="small" color={theme.primaryText} />
-              ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-                  <MaterialCommunityIcons name="cloud-download-outline" size={18} color={theme.primaryText} />
-                  <Text style={styles.updateCheckBtnText}>Buscar Nueva Versión</Text>
-                </View>
-              )}
-            </TouchableOpacity>
+            {Platform.OS === 'web' ? (
+              <View style={{ gap: 10 }}>
+                <Text style={[styles.updateStatusText, { marginTop: 0, textAlign: 'left', lineHeight: 17 }]}>
+                  En iPhone: abre este enlace en Safari, toca el botón Compartir y selecciona "Agregar a pantalla de inicio" para usarla como aplicación.
+                </Text>
+                <TouchableOpacity
+                  style={styles.updateCheckBtn}
+                  onPress={() => {
+                    if (typeof window !== 'undefined' && window.location) {
+                      window.location.reload();
+                    }
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+                    <MaterialCommunityIcons name="refresh" size={18} color={theme.primaryText} />
+                    <Text style={styles.updateCheckBtnText}>Recargar Versión Web</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <>
+                <TouchableOpacity
+                  style={styles.updateCheckBtn}
+                  onPress={handleCheckUpdates}
+                  disabled={checkingUpdate}
+                  activeOpacity={0.8}
+                >
+                  {checkingUpdate ? (
+                    <ActivityIndicator size="small" color={theme.primaryText} />
+                  ) : (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+                      <MaterialCommunityIcons name="cloud-download-outline" size={18} color={theme.primaryText} />
+                      <Text style={styles.updateCheckBtnText}>Buscar Nueva Versión</Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
 
-            {updateStatus && (
-              <Text
-                style={[
-                  styles.updateStatusText,
-                  updateStatus.type === 'available' && { color: theme.primaryText },
-                  updateStatus.type === 'success' && { color: theme.success },
-                  updateStatus.type === 'error' && { color: theme.danger },
-                ]}
-              >
-                {updateStatus.message}
-              </Text>
+                {updateStatus && (
+                  <Text
+                    style={[
+                      styles.updateStatusText,
+                      updateStatus.type === 'available' && { color: theme.primaryText },
+                      updateStatus.type === 'success' && { color: theme.success },
+                      updateStatus.type === 'error' && { color: theme.danger },
+                    ]}
+                  >
+                    {updateStatus.message}
+                  </Text>
+                )}
+              </>
             )}
           </View>
         </View>

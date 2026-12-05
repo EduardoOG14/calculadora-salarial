@@ -5,8 +5,6 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  Alert,
-  Share,
 } from 'react-native';
 import { COLORS, SHADOWS } from '../constants/theme';
 import {
@@ -16,6 +14,7 @@ import {
   formatVES,
   generateShareText,
 } from '../utils/calculator';
+import { shareSalaryText, confirmAction } from '../utils/platformActions';
 import DayModal from '../components/DayModal';
 import {
   FigmaHeaderGradient,
@@ -45,27 +44,18 @@ export default function RecordsListScreen({
   const items = calculation.dailyBreakdown;
 
   const handleClear = () => {
-    Alert.alert(
+    confirmAction(
       'Borrar todo el mes',
       `¿Deseas borrar todas las guardias de ${MONTH_NAMES[month]} ${year}?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Sí, borrar todo',
-          style: 'destructive',
-          onPress: () => onClearMonth(year, month),
-        },
-      ]
+      'Sí, borrar todo',
+      () => onClearMonth(year, month)
     );
   };
 
   const handleShareWhatsApp = async () => {
     try {
       const text = generateShareText(calculation, settings, year, month, bcvRate);
-      await Share.share({
-        message: text,
-        title: `Resumen de Guardias - ${MONTH_NAMES[month]} ${year}`,
-      });
+      await shareSalaryText(text, `Resumen de Guardias - ${MONTH_NAMES[month]} ${year}`);
     } catch (e) {
       console.log('Error compartiendo:', e);
     }

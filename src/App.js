@@ -241,7 +241,21 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.surface }]}>
+    <View
+      style={[
+        styles.webOuterShell,
+        Platform.OS === 'web' && {
+          backgroundColor: isDark ? '#090717' : '#EAEAF4',
+        },
+      ]}
+    >
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.surface },
+          Platform.OS === 'web' && styles.webMobileFrame,
+        ]}
+      >
       {/* Espaciador superior exclusivo para StatusBar en Android para evitar tintar el fondo inferior */}
       {Platform.OS === 'android' && (
         <View
@@ -335,11 +349,23 @@ export default function App() {
         onClose={() => setReceiptVisible(false)}
         theme={theme}
       />
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  webOuterShell: {
+    flex: 1,
+    width: '100%',
+    height: Platform.OS === 'web' ? '100dvh' : '100%',
+  },
+  webMobileFrame: {
+    maxWidth: 460,
+    width: '100%',
+    alignSelf: 'center',
+    overflow: 'hidden',
+  },
   safeArea: {
     flex: 1,
     backgroundColor: '#FFFFFF',
