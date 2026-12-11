@@ -1,0 +1,53 @@
+{
+  "name": "Calculadora Salarial",
+  "description": "Aplicación móvil Android y Web PWA (iPhone Safari) para calcular salario mensual con cortes los días 1 y 15, registro de guardias, horas extras y conversión en vivo a bolívares (BCV).",
+  "status": "produccion",
+  "progress": 100,
+  "stack": [
+    "React Native",
+    "Expo 58",
+    "React Native Web",
+    "React Native SVG",
+    "AsyncStorage",
+    "Android / Gradle",
+    "GitHub Pages PWA"
+  ],
+  "milestones": [
+    {
+      "title": "Cálculo quincenal (Día 1 / Día 15 con porcentaje editable) y tasa BCV",
+      "done": true
+    },
+    {
+      "title": "Rediseño E-Wallet con calendario de pinceles y modales rápidos",
+      "done": true
+    },
+    {
+      "title": "Modo oscuro completo y auditoría de contraste en pantallas y modales",
+      "done": true
+    },
+    {
+      "title": "Estadísticas anuales por mes con medidor semicircular SVG suavizado",
+      "done": true
+    },
+    {
+      "title": "Release Android v1.5.2 (APK) y despliegue Web PWA en GitHub Pages",
+      "done": true
+    }
+  ],
+  "latest_highlights": [
+    "Release v1.5.2 publicada en GitHub con CalculadoraSalarial.apk compilado.",
+    "Versión Web PWA para iPhone Safari desplegada en GitHub Pages con manifest y Service Worker.",
+    "Medidor semicircular segmentado SVG con vista 2x y anti-aliasing geometricPrecision al expandir meses.",
+    "Botón central flotante con ícono de WhatsApp y compartir multiplataforma.",
+    "Ajustes responsivos y precarga de fuentes vectoriales para navegadores móviles."
+  ],
+  "agents_involved": [
+    "Antigravity Agent",
+    "Web PWA Verifier"
+  ],
+  "deployment": {
+    "server": "GitHub Pages",
+    "port": 443,
+    "url": "https://eduardoog14.github.io/calculadora-salarial/"
+  }
+}
