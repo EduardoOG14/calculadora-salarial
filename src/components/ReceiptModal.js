@@ -18,6 +18,7 @@ import {
   generateShareText,
 } from '../utils/calculator';
 import { shareSalaryText } from '../utils/platformActions';
+import { FigmaHeaderGradient } from './FigmaVectors';
 
 export default function ReceiptModal({
   visible,
@@ -65,36 +66,29 @@ export default function ReceiptModal({
           Platform.OS === 'web' && styles.webFrame,
         ]}
       >
-        {/* Encabezado compacto */}
-        <View
-          style={[
-            styles.topBar,
-            { backgroundColor: theme.headerBg, borderBottomColor: theme.border },
-          ]}
-        >
-          <TouchableOpacity
-            style={[
-              styles.iconHeaderBtn,
-              { backgroundColor: theme.headerBtnBg, borderColor: theme.headerBtnBorder },
-            ]}
-            onPress={onClose}
-            activeOpacity={0.75}
-          >
-            <MaterialCommunityIcons name="chevron-left" size={20} color={theme.headerText} />
-          </TouchableOpacity>
+        {/* Encabezado con degradado y orbGlow Figma */}
+        <View style={styles.heroHeader}>
+          <FigmaHeaderGradient height={200} />
 
-          <Text style={[styles.headerTitle, { color: theme.headerText }]}>Comprobante</Text>
+          <View style={styles.headerNavRow}>
+            <TouchableOpacity
+              style={styles.circleHeaderBtn}
+              onPress={onClose}
+              activeOpacity={0.75}
+            >
+              <MaterialCommunityIcons name="chevron-left" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[
-              styles.iconHeaderBtn,
-              { backgroundColor: theme.headerBtnBg, borderColor: theme.headerBtnBorder },
-            ]}
-            onPress={handleShareWhatsApp}
-            activeOpacity={0.75}
-          >
-            <MaterialCommunityIcons name="export-variant" size={18} color={theme.headerText} />
-          </TouchableOpacity>
+            <Text style={styles.headerTitle}>Comprobante</Text>
+
+            <TouchableOpacity
+              style={styles.circleHeaderBtn}
+              onPress={handleShareWhatsApp}
+              activeOpacity={0.75}
+            >
+              <MaterialCommunityIcons name="export-variant" size={18} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
         </View>
 
         <ScrollView
@@ -108,8 +102,9 @@ export default function ReceiptModal({
               {
                 backgroundColor: theme.surfaceCard,
                 borderColor: theme.border,
+                borderWidth: theme.isDark ? 1 : 0,
               },
-              !theme.isDark && SHADOWS.card,
+              SHADOWS.floating,
             ]}
           >
             <View style={styles.receiptTopSection}>
@@ -295,28 +290,35 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  topBar: {
+  heroHeader: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 72,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  headerNavRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
   },
-  iconHeaderBtn: {
+  circleHeaderBtn: {
     width: 36,
     height: 36,
     borderRadius: 10,
     borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: '600',
+    color: '#FFFFFF',
   },
   bodyScroll: {
     flex: 1,
+    marginTop: -48,
   },
   bodyContent: {
     padding: 16,
@@ -451,12 +453,13 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   primaryDoneBtn: {
-    borderRadius: 10,
+    borderRadius: 12,
     height: 48,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
+    ...SHADOWS.purpleGlow,
   },
   primaryDoneText: {
     fontSize: 15,

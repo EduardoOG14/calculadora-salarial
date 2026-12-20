@@ -226,13 +226,13 @@ export default function App() {
     handleSwitchTab('calculator');
   };
 
-  const isLightHeader = !isDark;
-  const statusBarBg = theme.headerBg;
+  const isLightHeader = activeTab === 'stats' && !isDark;
+  const statusBarBg = activeTab === 'stats' ? theme.surface : '#1B034D';
 
   if (loading) {
     return (
       <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
+        <StatusBar barStyle="light-content" backgroundColor="#1B034D" />
         <View style={[styles.loadingIconCircle, { backgroundColor: theme.primaryBg }]}>
           <ActivityIndicator size="large" color={theme.primaryText} />
         </View>
@@ -337,7 +337,7 @@ export default function App() {
         activeTab={activeTab}
         onSwitchTab={handleSwitchTab}
         onOpenReceipt={() => setReceiptVisible(true)}
-        topBgColor={theme.background}
+        topBgColor={activeTab === 'stats' ? theme.surface : theme.background}
         theme={theme}
       />
 

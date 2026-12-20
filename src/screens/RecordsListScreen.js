@@ -17,6 +17,7 @@ import {
 } from '../utils/calculator';
 import { shareSalaryText, confirmAction } from '../utils/platformActions';
 import DayModal from '../components/DayModal';
+import { FigmaHeaderGradient, FigmaStatCardBackground } from '../components/FigmaVectors';
 
 export default function RecordsListScreen({
   settings,
@@ -53,90 +54,67 @@ export default function RecordsListScreen({
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      {/* Encabezado compacto */}
-      <View
-        style={[
-          styles.topBar,
-          {
-            backgroundColor: theme.headerBg,
-            borderBottomColor: theme.border,
-          },
-        ]}
-      >
-        <View>
-          <Text style={[styles.title, { color: theme.headerText }]}>Días trabajados</Text>
-          <Text style={[styles.subtitle, { color: theme.headerSubText }]}>
-            {MONTH_NAMES[month]} {year} · {items.length} {items.length === 1 ? 'registro' : 'registros'}
-          </Text>
-        </View>
+      {/* Cabecera con degradado y orbGlow Figma */}
+      <View style={styles.heroHeader}>
+        <FigmaHeaderGradient height={180} />
 
-        <View style={styles.headerActions}>
-          <TouchableOpacity
-            style={[
-              styles.iconHeaderBtn,
-              { backgroundColor: theme.headerBtnBg, borderColor: theme.headerBtnBorder },
-            ]}
-            onPress={handleShareWhatsApp}
-            activeOpacity={0.75}
-          >
-            <MaterialCommunityIcons name="export-variant" size={18} color={theme.headerText} />
-          </TouchableOpacity>
+        <View style={styles.headerRow}>
+          <View>
+            <Text style={styles.title}>Días trabajados</Text>
+            <Text style={styles.subtitle}>
+              {MONTH_NAMES[month]} {year} · {items.length} {items.length === 1 ? 'registro' : 'registros'}
+            </Text>
+          </View>
 
-          {items.length > 0 && (
+          <View style={styles.headerActions}>
             <TouchableOpacity
-              style={[
-                styles.iconHeaderBtn,
-                { backgroundColor: theme.headerBtnBg, borderColor: theme.headerBtnBorder },
-              ]}
-              onPress={handleClear}
+              style={styles.circleHeaderBtn}
+              onPress={handleShareWhatsApp}
               activeOpacity={0.75}
             >
-              <MaterialCommunityIcons name="trash-can-outline" size={18} color={theme.danger} />
+              <MaterialCommunityIcons name="export-variant" size={18} color="#FFFFFF" />
             </TouchableOpacity>
-          )}
+
+            {items.length > 0 && (
+              <TouchableOpacity
+                style={styles.circleHeaderBtn}
+                onPress={handleClear}
+                activeOpacity={0.75}
+              >
+                <MaterialCommunityIcons name="trash-can-outline" size={18} color="#FFFFFF" />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </View>
 
-      {/* Contenido principal */}
-      <View style={styles.body}>
+      {/* Contenedor principal */}
+      <View style={[styles.sheetBody, { backgroundColor: theme.background }]}>
         <View style={styles.statCardsRow}>
           <View
             style={[
               styles.statCard,
-              { backgroundColor: theme.surfaceCard, borderColor: theme.border },
-              !theme.isDark && SHADOWS.card,
+              theme.isDark && { borderWidth: 1, borderColor: '#362B66' },
             ]}
           >
-            <Text style={[styles.statCardLabel, { color: theme.textSecondary }]}>
+            <FigmaStatCardBackground variant="midnight" />
+            <Text style={styles.statCardLabel}>
               Pago día 1 ({calculation.firstCutPercent}%)
             </Text>
-            <Text style={[styles.statCardUSD, { color: theme.text }]}>
-              {formatUSD(calculation.firstCutTotal)}
-            </Text>
+            <Text style={styles.statCardUSD}>{formatUSD(calculation.firstCutTotal)}</Text>
             {bcvRate > 0 && (
-              <Text style={[styles.statCardVES, { color: theme.textMuted }]}>
-                {formatVES(calculation.firstCutTotal * bcvRate)}
-              </Text>
+              <Text style={styles.statCardVES}>{formatVES(calculation.firstCutTotal * bcvRate)}</Text>
             )}
           </View>
 
-          <View
-            style={[
-              styles.statCard,
-              { backgroundColor: theme.surfaceCard, borderColor: theme.border },
-              !theme.isDark && SHADOWS.card,
-            ]}
-          >
-            <Text style={[styles.statCardLabel, { color: theme.textSecondary }]}>
+          <View style={styles.statCard}>
+            <FigmaStatCardBackground variant="violet" />
+            <Text style={styles.statCardLabel}>
               Pago día 15 ({calculation.secondCutPercent}%)
             </Text>
-            <Text style={[styles.statCardUSD, { color: theme.text }]}>
-              {formatUSD(calculation.secondCutTotal)}
-            </Text>
+            <Text style={styles.statCardUSD}>{formatUSD(calculation.secondCutTotal)}</Text>
             {bcvRate > 0 && (
-              <Text style={[styles.statCardVES, { color: theme.textMuted }]}>
-                {formatVES(calculation.secondCutTotal * bcvRate)}
-              </Text>
+              <Text style={styles.statCardVES}>{formatVES(calculation.secondCutTotal * bcvRate)}</Text>
             )}
           </View>
         </View>
@@ -162,7 +140,7 @@ export default function RecordsListScreen({
               <MaterialCommunityIcons
                 name="calendar-blank-outline"
                 size={24}
-                color={theme.textMuted}
+                color={theme.primaryText}
               />
             </View>
             <Text style={[styles.emptyTitle, { color: theme.text }]}>Sin guardias este mes</Text>
@@ -193,13 +171,12 @@ export default function RecordsListScreen({
                     backgroundColor: theme.surfaceCard,
                     borderColor: theme.border,
                   },
-                  !theme.isDark && SHADOWS.card,
                 ]}
                 onPress={() => setEditingDay(item.day)}
                 activeOpacity={0.75}
               >
                 <View style={[styles.dayBadge, { backgroundColor: theme.surfaceLight }]}>
-                  <Text style={[styles.dayBadgeText, { color: theme.text }]}>
+                  <Text style={[styles.dayBadgeText, { color: theme.primaryText }]}>
                     {item.day}
                   </Text>
                 </View>
@@ -255,7 +232,7 @@ export default function RecordsListScreen({
                   </View>
 
                   {item.notes && item.notes.trim().length > 0 && (
-                    <Text style={[styles.notesText, { color: theme.textMuted }]} numberOfLines={1}>
+                    <Text style={[styles.notesText, { color: theme.textSecondary }]} numberOfLines={1}>
                       {item.notes}
                     </Text>
                   )}
@@ -266,7 +243,7 @@ export default function RecordsListScreen({
                     +{formatUSD(item.totalDayExtra)}
                   </Text>
                   {bcvRate > 0 && (
-                    <Text style={[styles.dayVES, { color: theme.textMuted }]}>
+                    <Text style={[styles.dayVES, { color: theme.textSecondary }]}>
                       +{formatVES(item.totalDayExtra * bcvRate)}
                     </Text>
                   )}
@@ -300,38 +277,48 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  topBar: {
+  heroHeader: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 36,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
   },
   title: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
+    color: '#FFFFFF',
   },
   subtitle: {
     fontSize: 12,
-    fontWeight: '400',
+    color: 'rgba(255, 255, 255, 0.8)',
     marginTop: 2,
+    fontWeight: '400',
     ...TABULAR_NUMS,
   },
   headerActions: {
     flexDirection: 'row',
     gap: 8,
   },
-  iconHeaderBtn: {
+  circleHeaderBtn: {
     width: 36,
     height: 36,
     borderRadius: 10,
     borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  body: {
+  sheetBody: {
     flex: 1,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    marginTop: -20,
     paddingTop: 16,
   },
   statCardsRow: {
@@ -341,23 +328,27 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 16,
     padding: 16,
+    overflow: 'hidden',
+    ...SHADOWS.floating,
   },
   statCardLabel: {
     fontSize: 12,
     fontWeight: '500',
+    color: 'rgba(255, 255, 255, 0.86)',
   },
   statCardUSD: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '600',
+    color: '#FFFFFF',
     marginTop: 4,
     ...TABULAR_NUMS,
   },
   statCardVES: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '400',
+    color: 'rgba(255, 255, 255, 0.82)',
     marginTop: 2,
     ...TABULAR_NUMS,
   },
@@ -369,12 +360,13 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 8,
     height: 44,
-    borderRadius: 10,
+    borderRadius: 12,
     gap: 8,
+    ...SHADOWS.card,
   },
   whatsAppTitle: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
   listContent: {
@@ -387,9 +379,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
     justifyContent: 'space-between',
+    ...SHADOWS.card,
   },
   dayBadge: {
     width: 36,
@@ -409,7 +402,7 @@ const styles = StyleSheet.create({
   },
   dayOfWeekText: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
     marginBottom: 4,
   },
   tagsRow: {
@@ -483,14 +476,15 @@ const styles = StyleSheet.create({
   goToCalendarBtn: {
     paddingHorizontal: 20,
     height: 44,
-    borderRadius: 10,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 16,
+    ...SHADOWS.purpleGlow,
   },
   goToCalendarText: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
 });

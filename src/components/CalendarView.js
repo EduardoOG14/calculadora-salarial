@@ -170,8 +170,9 @@ export default function CalendarView({
           {
             backgroundColor: theme.surfaceCard,
             borderColor: theme.border,
+            borderWidth: theme.isDark ? 1 : 0,
           },
-          !theme.isDark && SHADOWS.card,
+          SHADOWS.card,
         ]}
       >
         {/* Selector de Mes */}

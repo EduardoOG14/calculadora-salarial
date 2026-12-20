@@ -12,7 +12,7 @@ import {
   Platform,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { COLORS, TABULAR_NUMS } from '../constants/theme';
+import { COLORS, SHADOWS, TABULAR_NUMS } from '../constants/theme';
 import {
   MONTH_NAMES,
   FULL_DAY_NAMES,
@@ -845,6 +845,7 @@ const createStyles = (theme) => StyleSheet.create({
     height: 44,
     borderRadius: 10,
     gap: 8,
+    ...SHADOWS.purpleGlow,
   },
   saveBtnText: {
     color: '#FFFFFF',

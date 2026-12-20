@@ -7,7 +7,7 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
-import Svg, { Path, Circle } from 'react-native-svg';
+import Svg, { Path, Defs, LinearGradient, Stop, Circle } from 'react-native-svg';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { COLORS, SHADOWS } from '../constants/theme';
 
@@ -58,18 +58,26 @@ export default function FigmaBottomNav({
         </Svg>
       </View>
 
-      {/* Botón Central Sólido Sobrio para Comprobante / WhatsApp */}
+      {/* Botón Central Flotante con Gradiente y Overglow Figma */}
       <TouchableOpacity
         style={[
           styles.centerFabBtn,
-          { left: cx - 28, backgroundColor: theme.primary },
-          !theme.isDark && SHADOWS.floating,
-          theme.isDark && { borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.16)' },
+          { left: cx - 28 },
+          SHADOWS.purpleGlow,
         ]}
         onPress={onOpenReceipt}
-        activeOpacity={0.8}
+        activeOpacity={0.85}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
+        <Svg width={56} height={56} viewBox="0 0 56 56" style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Defs>
+            <LinearGradient id="fabGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <Stop offset="0%" stopColor="#6514EA" />
+              <Stop offset="100%" stopColor="#8E38FF" />
+            </LinearGradient>
+          </Defs>
+          <Circle cx="28" cy="28" r="28" fill="url(#fabGrad)" />
+        </Svg>
         <MaterialCommunityIcons name="whatsapp" size={24} color="#FFFFFF" />
       </TouchableOpacity>
 

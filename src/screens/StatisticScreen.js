@@ -283,20 +283,20 @@ export default function StatisticScreen({
   );
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      {/* Barra superior compacta */}
+    <View style={[styles.container, { backgroundColor: theme.surface }]}>
+      {/* Cabecera limpia de Estadísticas */}
       <View
         style={[
           styles.topBar,
           {
-            backgroundColor: theme.headerBg,
+            backgroundColor: theme.surface,
             borderBottomColor: theme.border,
           },
         ]}
       >
         <View>
-          <Text style={[styles.screenTitle, { color: theme.headerText }]}>Estadísticas</Text>
-          <Text style={[styles.screenSub, { color: theme.headerSubText }]}>
+          <Text style={[styles.screenTitle, { color: theme.text }]}>Estadísticas</Text>
+          <Text style={[styles.screenSub, { color: theme.textSecondary }]}>
             Salario base y guardias por año
           </Text>
         </View>
@@ -305,8 +305,8 @@ export default function StatisticScreen({
           style={[
             styles.yearSelectorPill,
             {
-              backgroundColor: theme.headerBtnBg,
-              borderColor: theme.headerBtnBorder,
+              backgroundColor: theme.surfaceLight,
+              borderColor: theme.borderLight,
             },
           ]}
         >
@@ -318,9 +318,9 @@ export default function StatisticScreen({
             style={styles.yearArrowBtn}
             activeOpacity={0.7}
           >
-            <MaterialCommunityIcons name="chevron-left" size={18} color={theme.headerText} />
+            <MaterialCommunityIcons name="chevron-left" size={18} color={theme.text} />
           </TouchableOpacity>
-          <Text style={[styles.yearSelectorText, { color: theme.headerText }]}>
+          <Text style={[styles.yearSelectorText, { color: theme.text }]}>
             {selectedYear}
           </Text>
           <TouchableOpacity
@@ -331,7 +331,7 @@ export default function StatisticScreen({
             style={styles.yearArrowBtn}
             activeOpacity={0.7}
           >
-            <MaterialCommunityIcons name="chevron-right" size={18} color={theme.headerText} />
+            <MaterialCommunityIcons name="chevron-right" size={18} color={theme.text} />
           </TouchableOpacity>
         </View>
       </View>
@@ -345,10 +345,10 @@ export default function StatisticScreen({
           style={[
             styles.annualSummaryCard,
             {
-              backgroundColor: theme.surfaceCard,
-              borderColor: theme.border,
+              backgroundColor: theme.isDark ? '#201B40' : '#F4F1FE',
+              borderColor: theme.isDark ? '#3A316B' : '#E3D8FD',
             },
-            !theme.isDark && SHADOWS.card,
+            SHADOWS.card,
           ]}
         >
           <View style={styles.annualSummaryTop}>
@@ -389,8 +389,8 @@ export default function StatisticScreen({
             const hasActivity = item.extrasTotalPay > 0;
             const isExpanded = expandedMonth === item.monthIndex;
 
-            const baseColor = theme.isDark ? '#8B5CF6' : theme.primary;
-            const gaugeBg = theme.surfaceLight;
+            const baseColor = theme.isDark ? '#9F8BFF' : '#856BF7';
+            const gaugeBg = theme.isDark ? '#15112A' : '#F8F7FC';
             const pieSegments = [
               {
                 key: 'base',

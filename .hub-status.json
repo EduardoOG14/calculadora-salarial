@@ -18,11 +18,11 @@
       "done": true
     },
     {
-      "title": "Calendario interactivo de 1 toque y modales rápidos por turno",
+      "title": "Calendario interactivo de 1 toque con puntos de categoría y modales rápidos",
       "done": true
     },
     {
-      "title": "Modo oscuro índigo y modo claro grafito sobrio con contraste verificado",
+      "title": "Paleta E-Wallet Figma con degradados, orbGlow, purpleGlow y modo oscuro índigo",
       "done": true
     },
     {
@@ -30,20 +30,20 @@
       "done": true
     },
     {
-      "title": "Rediseño Unslop v1.6.0, despliegue Web PWA en GitHub Pages y APK Android",
+      "title": "Release Android v1.6.1 (APK) y despliegue Web PWA en GitHub Pages",
       "done": true
     }
   ],
   "latest_highlights": [
-    "Rediseño completo con la skill unslop: encabezados compactos, rampa grafito en modo claro e identidad índigo serena en modo oscuro.",
-    "Tipografía financiera unificada (pesos 400-600, tipo oración y tabular-nums) y escala estricta de 4px sin degradados ni brillos decorativos.",
-    "Iconografía unificada con MaterialCommunityIcons y puntos de categoría en calendario, listas y ajustes.",
-    "Release Android v1.6.0 publicada con CalculadoraSalarial.apk.",
-    "Web PWA para iPhone Safari sincronizada en GitHub Pages."
+    "Restaurada la paleta Royal Indigo / Electric Purple de Figma, encabezados con orbGlow, tarjetas degradadas en Días y sombras purpleGlow.",
+    "Conservada la tipografía limpia (pesos 400-600, tipo oración y tabular-nums) sin exclamaciones ni emojis decorativos.",
+    "Mantenida la iconografía unificada con MaterialCommunityIcons y la barra inferior actual con botón flotante central de WhatsApp.",
+    "Release Android v1.6.1 publicada con CalculadoraSalarial.apk.",
+    "Web PWA para iPhone Safari actualizada y verificada en GitHub Pages."
   ],
   "agents_involved": [
     "Antigravity Agent",
-    "Web PWA Verifier"
+    "Unslop UI Verifier"
   ],
   "deployment": {
     "server": "GitHub Pages",

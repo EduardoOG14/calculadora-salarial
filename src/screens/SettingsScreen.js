@@ -19,6 +19,7 @@ import {
   checkForAppUpdates,
   downloadAndInstallApkDirectly,
 } from '../services/updateService';
+import { FigmaHeaderGradient } from '../components/FigmaVectors';
 
 export default function SettingsScreen({
   settings,
@@ -214,15 +215,15 @@ export default function SettingsScreen({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.container}
     >
-      {/* Encabezado compacto */}
-      <View style={styles.topBar}>
-        <View>
-          <Text style={styles.title}>Ajustes</Text>
-          <Text style={styles.subtitle}>Sueldo, quincenas y tarifas</Text>
-        </View>
+      {/* Encabezado con degradado y orbGlow Figma */}
+      <View style={styles.heroHeader}>
+        <FigmaHeaderGradient height={152} />
+        <Text style={styles.title}>Ajustes</Text>
+        <Text style={styles.subtitle}>Sueldo, quincenas y tarifas</Text>
       </View>
 
       <ScrollView
+        style={styles.sheetScroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
@@ -600,26 +601,33 @@ const createStyles = (theme) => StyleSheet.create({
     flex: 1,
     backgroundColor: theme.background,
   },
-  topBar: {
-    backgroundColor: theme.headerBg,
+  heroHeader: {
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.border,
+    paddingTop: 14,
+    paddingBottom: 38,
+    position: 'relative',
+    overflow: 'hidden',
   },
   title: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
-    color: theme.headerText,
+    color: '#FFFFFF',
   },
   subtitle: {
     fontSize: 12,
-    color: theme.headerSubText,
+    color: 'rgba(255, 255, 255, 0.8)',
     marginTop: 2,
     fontWeight: '400',
   },
+  sheetScroll: {
+    flex: 1,
+    backgroundColor: theme.background,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    marginTop: -20,
+  },
   scrollContent: {
-    paddingTop: 12,
+    paddingTop: 16,
     paddingBottom: 32,
   },
   darkModeRow: {
@@ -657,9 +665,9 @@ const createStyles = (theme) => StyleSheet.create({
     marginVertical: 6,
     padding: 16,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: theme.isDark ? 1 : 0,
     borderColor: theme.border,
-    ...(!theme.isDark ? SHADOWS.card : {}),
+    ...SHADOWS.card,
   },
   sectionTitle: {
     fontSize: 14,
@@ -910,11 +918,12 @@ const createStyles = (theme) => StyleSheet.create({
     marginHorizontal: 16,
     marginVertical: 12,
     height: 48,
-    borderRadius: 10,
+    borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
+    ...SHADOWS.purpleGlow,
   },
   saveBigBtnText: {
     fontSize: 15,
@@ -927,9 +936,9 @@ const createStyles = (theme) => StyleSheet.create({
     marginVertical: 6,
     padding: 16,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: theme.isDark ? 1 : 0,
     borderColor: theme.border,
-    ...(!theme.isDark ? SHADOWS.card : {}),
+    ...SHADOWS.card,
   },
   updateHeader: {
     flexDirection: 'row',

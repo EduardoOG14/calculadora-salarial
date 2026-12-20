@@ -10,6 +10,7 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { COLORS, SHADOWS, TABULAR_NUMS } from '../constants/theme';
 import { MONTH_NAMES } from '../utils/calculator';
+import { FigmaHeaderGradient } from './FigmaVectors';
 
 export default function SpecialPayModal({
   visible,
@@ -95,38 +96,33 @@ export default function SpecialPayModal({
           Platform.OS === 'web' && styles.webFrame,
         ]}
       >
-        {/* Encabezado compacto */}
-        <View
-          style={[
-            styles.topBar,
-            { backgroundColor: theme.headerBg, borderBottomColor: theme.border },
-          ]}
-        >
-          <TouchableOpacity
-            style={[
-              styles.iconHeaderBtn,
-              { backgroundColor: theme.headerBtnBg, borderColor: theme.headerBtnBorder },
-            ]}
-            onPress={onClose}
-            activeOpacity={0.75}
-          >
-            <MaterialCommunityIcons name="chevron-left" size={20} color={theme.headerText} />
-          </TouchableOpacity>
+        {/* Encabezado con degradado y orbGlow Figma */}
+        <View style={styles.heroHeader}>
+          <FigmaHeaderGradient height={148} />
+          <View style={styles.headerNavRow}>
+            <TouchableOpacity
+              style={styles.circleHeaderBtn}
+              onPress={onClose}
+              activeOpacity={0.75}
+            >
+              <MaterialCommunityIcons name="chevron-left" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
 
-          <Text style={[styles.headerTitle, { color: theme.headerText }]}>{specialPayName}</Text>
+            <Text style={styles.headerTitle}>{specialPayName}</Text>
 
-          <View style={{ width: 36 }} />
+            <View style={{ width: 36 }} />
+          </View>
         </View>
 
-        <View style={styles.body}>
+        <View style={[styles.body, { backgroundColor: theme.surface }]}>
           <View
             style={[
               styles.dateInfoCard,
               {
-                backgroundColor: theme.surfaceCard,
+                backgroundColor: theme.isDark ? theme.surfaceLight : theme.surfaceCard,
                 borderColor: theme.border,
               },
-              !theme.isDark && SHADOWS.card,
+              SHADOWS.card,
             ]}
           >
             <View style={styles.dateInfoLeft}>
@@ -182,7 +178,7 @@ export default function SpecialPayModal({
             style={[
               styles.continueBtn,
               { backgroundColor: isValid ? theme.primary : theme.surfaceLight },
-              !isValid && { borderWidth: 1, borderColor: theme.border },
+              isValid ? SHADOWS.purpleGlow : { borderWidth: 1, borderColor: theme.border },
             ]}
             onPress={handleConfirm}
             disabled={!isValid}
@@ -217,30 +213,39 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  topBar: {
+  heroHeader: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 40,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  headerNavRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
   },
-  iconHeaderBtn: {
+  circleHeaderBtn: {
     width: 36,
     height: 36,
     borderRadius: 10,
     borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: '600',
+    color: '#FFFFFF',
   },
   body: {
     flex: 1,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    marginTop: -20,
     paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingTop: 20,
     paddingBottom: 24,
     justifyContent: 'space-between',
   },
