@@ -399,7 +399,7 @@ export default function CalendarView({
                     { color: theme.textSecondary },
                     isSelected && { color: theme.primaryText, fontWeight: '600' },
                   ]}
-                  numberOfLines={1}
+                  numberOfLines={2}
                 >
                   {tool.label}
                 </Text>
@@ -437,12 +437,12 @@ const styles = StyleSheet.create({
   },
   paletteScroll: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 8,
     paddingHorizontal: 4,
   },
   toolTileItem: {
     alignItems: 'center',
-    width: 64,
+    width: 72,
   },
   toolIconBox: {
     width: 56,
@@ -465,6 +465,7 @@ const styles = StyleSheet.create({
   },
   toolLabel: {
     fontSize: 12,
+    lineHeight: 16,
     fontWeight: '500',
     textAlign: 'center',
   },

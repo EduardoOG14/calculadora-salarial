@@ -6,6 +6,7 @@ import {
   Modal,
   TouchableOpacity,
   ScrollView,
+  Platform,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { COLORS, SHADOWS, TABULAR_NUMS } from '../constants/theme';
@@ -51,7 +52,19 @@ export default function ReceiptModal({
       transparent={false}
       onRequestClose={onClose}
     >
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <View
+        style={[
+          styles.webOuter,
+          Platform.OS === 'web' && { backgroundColor: theme.isDark ? '#090717' : '#EAEAF4' },
+        ]}
+      >
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: theme.background },
+          Platform.OS === 'web' && styles.webFrame,
+        ]}
+      >
         {/* Encabezado compacto */}
         <View
           style={[
@@ -264,11 +277,21 @@ export default function ReceiptModal({
           </TouchableOpacity>
         </View>
       </View>
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  webOuter: {
+    flex: 1,
+    width: '100%',
+  },
+  webFrame: {
+    maxWidth: 460,
+    width: '100%',
+    alignSelf: 'center',
+  },
   container: {
     flex: 1,
   },
