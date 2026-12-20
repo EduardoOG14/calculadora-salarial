@@ -11,14 +11,14 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { COLORS, TABULAR_NUMS } from '../constants/theme';
 import {
   MONTH_NAMES,
   FULL_DAY_NAMES,
   isWeekendDay,
   formatUSD,
 } from '../utils/calculator';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function DayModal({
   visible,
@@ -32,18 +32,15 @@ export default function DayModal({
   theme = COLORS,
 }) {
   const styles = useMemo(() => createStyles(theme), [theme]);
+
   const [isGuardia, setIsGuardia] = useState(false);
   const [isGuardiaCompleta, setIsGuardiaCompleta] = useState(false);
   const [isSpecialPay, setIsSpecialPay] = useState(false);
-  const defaultSpecialStr = (settings.specialPayRate !== undefined && settings.specialPayRate !== null && !isNaN(Number(settings.specialPayRate)))
-    ? String(settings.specialPayRate)
-    : '50';
-  const [specialPayAmount, setSpecialPayAmount] = useState(defaultSpecialStr);
+  const [specialPayAmount, setSpecialPayAmount] = useState('');
   const [overtimeHours, setOvertimeHours] = useState('0');
   const [isWeekend, setIsWeekend] = useState(false);
   const [notes, setNotes] = useState('');
 
-  // Sincronizar estado cuando se abre para un día
   useEffect(() => {
     if (visible && day) {
       const rec = initialRecord || {};
@@ -51,78 +48,80 @@ export default function DayModal({
       setIsGuardia(!!rec.isGuardia);
       setIsGuardiaCompleta(!!rec.isGuardiaCompleta);
       setIsSpecialPay(!!rec.isSpecialPay);
-      
-      const fallbackSpecial = (settings.specialPayRate !== undefined && settings.specialPayRate !== null && !isNaN(Number(settings.specialPayRate)))
-        ? String(settings.specialPayRate)
-        : '';
-      const initialSpecialAmount = (rec.specialPayAmount !== undefined && rec.specialPayAmount !== null && !isNaN(Number(rec.specialPayAmount)))
-        ? String(rec.specialPayAmount)
-        : fallbackSpecial;
+
+      const fallbackSpecial =
+        settings.specialPayRate !== undefined &&
+        settings.specialPayRate !== null &&
+        !isNaN(Number(settings.specialPayRate))
+          ? String(settings.specialPayRate)
+          : '';
+      const initialSpecialAmount =
+        rec.specialPayAmount !== undefined &&
+        rec.specialPayAmount !== null &&
+        !isNaN(Number(rec.specialPayAmount))
+          ? String(rec.specialPayAmount)
+          : fallbackSpecial;
       setSpecialPayAmount(initialSpecialAmount);
 
-      setOvertimeHours(rec.overtimeHours ? String(rec.overtimeHours) : '0');
-      // Solo se habilita y permite fin de semana si el día es sábado o domingo
+      setOvertimeHours(String(rec.overtimeHours || 0));
       setIsWeekend(isCalWk ? !!rec.isWeekend : false);
       setNotes(rec.notes || '');
     }
-  }, [visible, day, initialRecord, settings.specialPayRate]);
+  }, [visible, day, month, year, initialRecord, settings]);
 
   if (!day) return null;
 
   const dateObj = new Date(year, month, day);
-  const fullDayName = FULL_DAY_NAMES[dateObj.getDay()];
+  const rawDayName = FULL_DAY_NAMES[dateObj.getDay()];
+  const fullDayName = rawDayName.charAt(0).toUpperCase() + rawDayName.slice(1);
   const isCalendarWeekend = isWeekendDay(year, month, day);
-
-  const numHours = parseInt(overtimeHours, 10) || 0;
-  const guardPay = isGuardia ? Number(settings.guardDutyRate) || 0 : 0;
-  const fullGuardPay = isGuardiaCompleta ? Number(settings.fullGuardDutyRate) || 0 : 0;
-  const numSpecialPay = isSpecialPay ? (parseFloat(specialPayAmount) || 0) : 0;
-  const overtimePay = numHours * (Number(settings.overtimeRate) || 0);
-  const weekendPay = (isCalendarWeekend && isWeekend) ? Number(settings.weekendRate) || 0 : 0;
-  const totalDayExtra = guardPay + fullGuardPay + numSpecialPay + overtimePay + weekendPay;
 
   const handleHourChange = (delta) => {
     const current = parseInt(overtimeHours, 10) || 0;
-    const updated = Math.max(0, current + delta);
-    setOvertimeHours(String(updated));
+    const next = Math.max(0, Math.min(24, current + delta));
+    setOvertimeHours(String(next));
   };
 
-  const setPresetHours = (h) => {
-    setOvertimeHours(String(h));
+  const setPresetHours = (val) => {
+    setOvertimeHours(String(val));
   };
 
   const handleSave = () => {
+    const hours = Math.max(0, parseInt(overtimeHours, 10) || 0);
+    const parsedSpecial = Math.max(0, parseFloat(specialPayAmount) || 0);
     onSave({
       isGuardia,
       isGuardiaCompleta,
       isSpecialPay,
-      specialPayAmount: isSpecialPay ? (parseFloat(specialPayAmount) || Number(settings.specialPayRate) || 0) : undefined,
-      overtimeHours: parseInt(overtimeHours, 10) || 0,
+      specialPayAmount: isSpecialPay ? parsedSpecial : 0,
+      overtimeHours: hours,
       isWeekend: isCalendarWeekend ? isWeekend : false,
-      notes,
+      notes: notes.trim(),
     });
     onClose();
   };
 
   const handleClear = () => {
-    setIsGuardia(false);
-    setIsGuardiaCompleta(false);
-    setIsSpecialPay(false);
-    setSpecialPayAmount(String(settings.specialPayRate ?? 50));
-    setOvertimeHours('0');
-    setIsWeekend(false);
-    setNotes('');
     onSave({
       isGuardia: false,
       isGuardiaCompleta: false,
       isSpecialPay: false,
-      specialPayAmount: undefined,
+      specialPayAmount: 0,
       overtimeHours: 0,
       isWeekend: false,
       notes: '',
     });
     onClose();
   };
+
+  const numHours = parseInt(overtimeHours, 10) || 0;
+  const numSpecialPay = Math.max(0, parseFloat(specialPayAmount) || 0);
+  const guardiaPay = isGuardia ? Number(settings.guardDutyRate) || 0 : 0;
+  const guardiaCompletaPay = isGuardiaCompleta ? Number(settings.fullGuardDutyRate) || 0 : 0;
+  const specialPay = isSpecialPay ? numSpecialPay : 0;
+  const overtimePay = numHours * (Number(settings.overtimeRate) || 0);
+  const weekendPay = isCalendarWeekend && isWeekend ? Number(settings.weekendRate) || 0 : 0;
+  const totalDayExtra = guardiaPay + guardiaCompletaPay + specialPay + overtimePay + weekendPay;
 
   return (
     <Modal
@@ -145,22 +144,23 @@ export default function DayModal({
           {/* Header */}
           <View style={styles.sheetHeader}>
             <View>
-              <Text style={styles.sheetSubtitle}>{fullDayName.toUpperCase()}</Text>
+              <Text style={styles.sheetSubtitle}>{fullDayName}</Text>
               <Text style={styles.sheetTitle}>
                 {day} de {MONTH_NAMES[month]} {year}
               </Text>
             </View>
             <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-              <MaterialCommunityIcons name="close" size={22} color={theme.textSecondary} />
+              <MaterialCommunityIcons name="close" size={18} color={theme.textSecondary} />
             </TouchableOpacity>
           </View>
 
           <ScrollView style={styles.sheetBody} showsVerticalScrollIndicator={false}>
-            {/* Opción 1: Guardia Regular */}
+            {/* Guardia Regular */}
             <View style={[styles.optionCard, isGuardia && styles.optionCardActiveGuardia]}>
               <View style={styles.optionInfo}>
-                <View style={[styles.iconCircle, { backgroundColor: theme.guardiaBg }]}>
-                  <MaterialCommunityIcons name="shield-check" size={22} color={theme.guardia} />
+                <View style={styles.iconBox}>
+                  <MaterialCommunityIcons name="shield-outline" size={18} color={theme.textSecondary} />
+                  <View style={[styles.iconDot, { backgroundColor: theme.guardia }]} />
                 </View>
                 <View style={styles.optionTexts}>
                   <Text style={styles.optionTitle}>{settings?.guardDutyName || 'Guardia Regular'}</Text>
@@ -172,16 +172,17 @@ export default function DayModal({
               <Switch
                 value={isGuardia}
                 onValueChange={setIsGuardia}
-                trackColor={{ false: theme.isDark ? '#2B244F' : theme.surfaceLight, true: theme.guardiaDark }}
-                thumbColor={isGuardia ? theme.guardia : theme.isDark ? '#9B94BE' : '#cbd5e1'}
+                trackColor={{ false: theme.isDark ? '#2B244F' : '#D4D4D8', true: theme.guardiaDark }}
+                thumbColor="#FFFFFF"
               />
             </View>
 
-            {/* Opción 1.5: Guardia Completa */}
+            {/* Guardia Completa */}
             <View style={[styles.optionCard, isGuardiaCompleta && styles.optionCardActiveGuardiaCompleta]}>
               <View style={styles.optionInfo}>
-                <View style={[styles.iconCircle, { backgroundColor: theme.guardiaCompletaBg }]}>
-                  <MaterialCommunityIcons name="shield-star" size={22} color={theme.guardiaCompleta} />
+                <View style={styles.iconBox}>
+                  <MaterialCommunityIcons name="star-circle-outline" size={18} color={theme.textSecondary} />
+                  <View style={[styles.iconDot, { backgroundColor: theme.guardiaCompleta }]} />
                 </View>
                 <View style={styles.optionTexts}>
                   <Text style={styles.optionTitle}>{settings?.fullGuardDutyName || 'Guardia Completa'}</Text>
@@ -193,16 +194,17 @@ export default function DayModal({
               <Switch
                 value={isGuardiaCompleta}
                 onValueChange={setIsGuardiaCompleta}
-                trackColor={{ false: theme.isDark ? '#2B244F' : theme.surfaceLight, true: theme.guardiaCompletaDark }}
-                thumbColor={isGuardiaCompleta ? theme.guardiaCompleta : theme.isDark ? '#9B94BE' : '#cbd5e1'}
+                trackColor={{ false: theme.isDark ? '#2B244F' : '#D4D4D8', true: theme.guardiaCompletaDark }}
+                thumbColor="#FFFFFF"
               />
             </View>
 
-            {/* Opción 2: Horas extras */}
+            {/* Horas extras */}
             <View style={styles.overtimeCard}>
               <View style={styles.optionInfo}>
-                <View style={[styles.iconCircle, { backgroundColor: theme.overtimeBg }]}>
-                  <MaterialCommunityIcons name="clock-time-four" size={22} color={theme.overtime} />
+                <View style={styles.iconBox}>
+                  <MaterialCommunityIcons name="clock-plus-outline" size={18} color={theme.textSecondary} />
+                  <View style={[styles.iconDot, { backgroundColor: theme.overtime }]} />
                 </View>
                 <View style={styles.optionTexts}>
                   <Text style={styles.optionTitle}>{settings?.overtimeName || 'Horas Extras'}</Text>
@@ -212,15 +214,14 @@ export default function DayModal({
                 </View>
               </View>
 
-              {/* Controles de horas (solo enteros: -1h / +1h) */}
               <View style={styles.stepperRow}>
                 <TouchableOpacity
                   style={styles.stepBtn}
                   onPress={() => handleHourChange(-1)}
                   activeOpacity={0.7}
                 >
-                  <MaterialCommunityIcons name="minus" size={18} color={theme.text} />
-                  <Text style={styles.stepBtnText}>1 hora</Text>
+                  <MaterialCommunityIcons name="minus" size={16} color={theme.text} />
+                  <Text style={styles.stepBtnText}>1 h</Text>
                 </TouchableOpacity>
 
                 <View style={styles.hourInputContainer}>
@@ -242,12 +243,11 @@ export default function DayModal({
                   onPress={() => handleHourChange(1)}
                   activeOpacity={0.7}
                 >
-                  <MaterialCommunityIcons name="plus" size={18} color={theme.text} />
-                  <Text style={styles.stepBtnText}>1 hora</Text>
+                  <MaterialCommunityIcons name="plus" size={16} color={theme.text} />
+                  <Text style={styles.stepBtnText}>1 h</Text>
                 </TouchableOpacity>
               </View>
 
-              {/* Presets rápidos */}
               <View style={styles.presetsRow}>
                 {[0, 1, 2, 4, 8].map((h) => (
                   <TouchableOpacity
@@ -277,7 +277,7 @@ export default function DayModal({
               )}
             </View>
 
-            {/* Opción 3: Fin de semana (Solo habilitado en Sábado y Domingo) */}
+            {/* Fin de semana */}
             <View
               style={[
                 styles.optionCard,
@@ -286,20 +286,17 @@ export default function DayModal({
               ]}
             >
               <View style={styles.optionInfo}>
-                <View
-                  style={[
-                    styles.iconCircle,
-                    {
-                      backgroundColor: isCalendarWeekend
-                        ? theme.weekendBg
-                        : 'rgba(100, 116, 139, 0.18)',
-                    },
-                  ]}
-                >
+                <View style={styles.iconBox}>
                   <MaterialCommunityIcons
-                    name="beach"
-                    size={22}
-                    color={isCalendarWeekend ? theme.weekend : theme.textMuted}
+                    name="weather-sunny"
+                    size={18}
+                    color={isCalendarWeekend ? theme.textSecondary : theme.textMuted}
+                  />
+                  <View
+                    style={[
+                      styles.iconDot,
+                      { backgroundColor: isCalendarWeekend ? theme.weekend : theme.textMuted },
+                    ]}
                   />
                 </View>
                 <View style={styles.optionTexts}>
@@ -309,15 +306,15 @@ export default function DayModal({
                       !isCalendarWeekend && { color: theme.textMuted },
                     ]}
                   >
-                    {settings?.weekendName || 'Pago por Fin de Semana'}
+                    {settings?.weekendName || 'Fin de Semana'}
                   </Text>
                   {isCalendarWeekend ? (
                     <Text style={styles.optionSub}>
-                      Tarifa: +{formatUSD(settings.weekendRate)} por {settings?.weekendName?.toLowerCase() || 'fin de semana'} ({fullDayName})
+                      Tarifa: +{formatUSD(settings.weekendRate)} por {fullDayName.toLowerCase()}
                     </Text>
                   ) : (
                     <Text style={styles.optionSubDisabled}>
-                      🔒 Solo habilitado sábados y domingos ({fullDayName})
+                      Disponible sábados y domingos ({fullDayName.toLowerCase()})
                     </Text>
                   )}
                 </View>
@@ -329,28 +326,27 @@ export default function DayModal({
                 }}
                 disabled={!isCalendarWeekend}
                 trackColor={{
-                  false: theme.isDark ? '#2B244F' : theme.surfaceLight,
+                  false: theme.isDark ? '#2B244F' : '#D4D4D8',
                   true: theme.weekendDark,
                 }}
-                thumbColor={isCalendarWeekend && isWeekend ? theme.weekend : theme.isDark ? '#767096' : '#64748B'}
+                thumbColor="#FFFFFF"
               />
             </View>
 
-            {/* Opción 4: Guardia Especial (Disponible cualquier día) */}
+            {/* Guardia Especial */}
             <View style={[styles.specialGuardCard, isSpecialPay && styles.optionCardActiveSpecial]}>
               <View style={styles.optionCardRow}>
                 <View style={styles.optionInfo}>
-                  <View style={[styles.iconCircle, { backgroundColor: theme.specialBg }]}>
-                    <MaterialCommunityIcons name="star-circle" size={22} color={theme.special} />
+                  <View style={styles.iconBox}>
+                    <MaterialCommunityIcons name="cash-plus" size={18} color={theme.textSecondary} />
+                    <View style={[styles.iconDot, { backgroundColor: theme.special }]} />
                   </View>
                   <View style={styles.optionTexts}>
                     <Text style={styles.optionTitle}>{settings?.specialPayName || 'Guardia Especial'}</Text>
                     <Text style={styles.optionSub}>
                       {isSpecialPay
                         ? `Monto asignado: +${formatUSD(numSpecialPay)}`
-                        : (settings.specialPayRate === 'ask' || isNaN(Number(settings.specialPayRate)))
-                        ? 'Monto personalizado por turno'
-                        : `Tarifa sugerida: +${formatUSD(settings.specialPayRate)}`}
+                        : 'Monto personalizado por turno'}
                     </Text>
                   </View>
                 </View>
@@ -360,26 +356,24 @@ export default function DayModal({
                     setIsSpecialPay(val);
                     if (val && (!specialPayAmount || specialPayAmount === '0')) {
                       setSpecialPayAmount(
-                        (settings.specialPayRate !== undefined && settings.specialPayRate !== null && !isNaN(Number(settings.specialPayRate)))
+                        settings.specialPayRate !== undefined &&
+                          settings.specialPayRate !== null &&
+                          !isNaN(Number(settings.specialPayRate))
                           ? String(settings.specialPayRate)
                           : ''
                       );
                     }
                   }}
-                  trackColor={{ false: theme.isDark ? '#2B244F' : theme.surfaceLight, true: theme.specialDark }}
-                  thumbColor={isSpecialPay ? theme.special : theme.isDark ? '#9B94BE' : '#cbd5e1'}
+                  trackColor={{ false: theme.isDark ? '#2B244F' : '#D4D4D8', true: theme.specialDark }}
+                  thumbColor="#FFFFFF"
                 />
               </View>
 
-              {/* Pregunta y campo interactivo de monto cuando se activa la Guardia Especial */}
               {isSpecialPay && (
                 <View style={styles.specialAmountPromptBox}>
-                  <View style={styles.specialPromptHeader}>
-                    <MaterialCommunityIcons name="help-circle-outline" size={16} color={theme.special} />
-                    <Text style={styles.specialPromptQuestion}>
-                      ¿Cuánto cobrarás por esta {settings?.specialPayName?.toLowerCase() || 'guardia especial'}?
-                    </Text>
-                  </View>
+                  <Text style={styles.specialPromptQuestion}>
+                    Monto por {settings?.specialPayName?.toLowerCase() || 'guardia especial'}
+                  </Text>
 
                   <View style={styles.specialAmountInputRow}>
                     <Text style={styles.specialAmountSymbol}>$</Text>
@@ -398,7 +392,6 @@ export default function DayModal({
                     <Text style={styles.specialAmountCurrency}>USD</Text>
                   </View>
 
-                  {/* Chips rápidos de montos */}
                   <View style={styles.specialPresetsRow}>
                     {[30, 40, 50, 60, 80, 100].map((amt) => (
                       <TouchableOpacity
@@ -426,10 +419,10 @@ export default function DayModal({
 
             {/* Notas opcionales */}
             <View style={styles.notesContainer}>
-              <Text style={styles.notesLabel}>Notas / Comentarios (opcional):</Text>
+              <Text style={styles.notesLabel}>Notas o comentarios (opcional)</Text>
               <TextInput
                 style={styles.notesInput}
-                placeholder="Ej. Turno de noche, guardia de soporte..."
+                placeholder="Turno de noche o soporte"
                 placeholderTextColor={theme.textMuted}
                 value={notes}
                 onChangeText={setNotes}
@@ -438,11 +431,11 @@ export default function DayModal({
             </View>
 
             {/* Resumen adicional del día */}
-              <View style={styles.daySummaryBox}>
-                <Text style={styles.daySummaryLabel}>Total adicional de este día:</Text>
-                <Text style={styles.daySummaryAmount}>+{formatUSD(totalDayExtra)}</Text>
-              </View>
-            </ScrollView>
+            <View style={styles.daySummaryBox}>
+              <Text style={styles.daySummaryLabel}>Total adicional del día</Text>
+              <Text style={styles.daySummaryAmount}>+{formatUSD(totalDayExtra)}</Text>
+            </View>
+          </ScrollView>
 
           {/* Footer Buttons */}
           <View style={styles.sheetFooter}>
@@ -476,68 +469,68 @@ const createStyles = (theme) => StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: theme.isDark ? 'rgba(6, 4, 18, 0.76)' : 'rgba(18, 10, 40, 0.58)',
+    backgroundColor: theme.isDark ? 'rgba(6, 4, 18, 0.76)' : 'rgba(23, 23, 23, 0.5)',
   },
   modalSheet: {
     backgroundColor: theme.surface,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     maxHeight: '88%',
     paddingBottom: 24,
-    borderTopWidth: theme.isDark ? 1 : 0,
+    borderTopWidth: 1,
     borderColor: theme.border,
-    shadowColor: '#1E123A',
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 14,
-    elevation: 14,
   },
   sheetHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 14,
+    paddingTop: 16,
+    paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: theme.border,
   },
   sheetSubtitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: theme.indigoLight,
-    letterSpacing: 1,
+    fontSize: 12,
+    fontWeight: '500',
+    color: theme.textSecondary,
   },
   sheetTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '600',
     color: theme.text,
     marginTop: 2,
+    ...TABULAR_NUMS,
   },
   closeBtn: {
-    padding: 6,
+    width: 36,
+    height: 36,
     backgroundColor: theme.surfaceLight,
-    borderRadius: 20,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: theme.border,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   sheetBody: {
     paddingHorizontal: 16,
-    paddingTop: 14,
+    paddingTop: 16,
   },
   optionCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: theme.surfaceCard,
-    padding: 14,
-    borderRadius: 16,
+    padding: 12,
+    borderRadius: 12,
     marginBottom: 12,
     borderWidth: 1,
     borderColor: theme.border,
   },
   specialGuardCard: {
     backgroundColor: theme.surfaceCard,
-    padding: 14,
-    borderRadius: 16,
+    padding: 12,
+    borderRadius: 12,
     marginBottom: 12,
     borderWidth: 1,
     borderColor: theme.border,
@@ -551,78 +544,74 @@ const createStyles = (theme) => StyleSheet.create({
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: theme.isDark ? 'rgba(255, 193, 94, 0.25)' : 'rgba(251, 146, 60, 0.25)',
-  },
-  specialPromptHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 8,
+    borderTopColor: theme.border,
   },
   specialPromptQuestion: {
     fontSize: 12,
-    fontWeight: '700',
-    color: theme.special,
+    fontWeight: '500',
+    color: theme.textSecondary,
+    marginBottom: 8,
   },
   specialAmountInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: theme.background,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: theme.special,
-    borderRadius: 12,
-    paddingHorizontal: 14,
+    borderRadius: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     justifyContent: 'center',
   },
   specialAmountSymbol: {
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 20,
+    fontWeight: '600',
     color: theme.special,
-    marginRight: 6,
+    marginRight: 8,
   },
   specialAmountInput: {
-    color: theme.special,
+    color: theme.text,
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '600',
     width: 84,
     minWidth: 0,
     textAlign: 'center',
     paddingVertical: 6,
+    ...TABULAR_NUMS,
   },
   specialAmountCurrency: {
     color: theme.textMuted,
     fontSize: 12,
-    fontWeight: '700',
-    marginLeft: 6,
+    fontWeight: '500',
+    marginLeft: 8,
   },
   specialPresetsRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 6,
-    marginTop: 10,
+    gap: 8,
+    marginTop: 12,
     flexWrap: 'wrap',
   },
   specialPresetChip: {
     backgroundColor: theme.surfaceLight,
-    paddingVertical: 4,
+    paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: theme.borderLight,
+    borderColor: theme.border,
   },
   specialPresetChipActive: {
     backgroundColor: theme.special,
-    borderColor: theme.specialDark,
+    borderColor: theme.special,
   },
   specialPresetChipText: {
     color: theme.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '500',
+    ...TABULAR_NUMS,
   },
   specialPresetChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '800',
   },
   optionCardActiveGuardia: {
     borderColor: theme.guardia,
@@ -641,51 +630,57 @@ const createStyles = (theme) => StyleSheet.create({
     backgroundColor: theme.specialBg,
   },
   optionCardDisabled: {
-    opacity: 0.55,
-    borderColor: theme.border,
+    opacity: 0.6,
   },
   optionSubDisabled: {
-    fontSize: 11,
+    fontSize: 12,
     color: theme.textMuted,
     marginTop: 2,
-    fontStyle: 'italic',
   },
   optionInfo: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    paddingRight: 8,
   },
-  iconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+  iconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: theme.surfaceLight,
+    borderWidth: 1,
+    borderColor: theme.border,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
+    position: 'relative',
+  },
+  iconDot: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   optionTexts: {
     flex: 1,
   },
   optionTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: theme.text,
   },
   optionSub: {
-    fontSize: 11,
+    fontSize: 12,
     color: theme.textSecondary,
     marginTop: 2,
-  },
-  calendarWeekendHint: {
-    fontSize: 10,
-    color: theme.weekend,
-    marginTop: 3,
-    fontWeight: '600',
+    ...TABULAR_NUMS,
   },
   overtimeCard: {
     backgroundColor: theme.surfaceCard,
-    padding: 14,
-    borderRadius: 16,
+    padding: 12,
+    borderRadius: 12,
     marginBottom: 12,
     borderWidth: 1,
     borderColor: theme.border,
@@ -694,100 +689,105 @@ const createStyles = (theme) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 14,
+    marginTop: 12,
     gap: 8,
   },
   stepBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: theme.surfaceLight,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: theme.borderLight,
+    borderColor: theme.border,
     gap: 4,
   },
   stepBtnText: {
     color: theme.text,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   hourInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: theme.background,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: theme.overtime,
-    borderRadius: 10,
+    borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 4,
     minWidth: 84,
     justifyContent: 'center',
   },
   hourInput: {
-    color: theme.overtime,
-    fontSize: 18,
-    fontWeight: '800',
+    color: theme.text,
+    fontSize: 16,
+    fontWeight: '600',
     textAlign: 'center',
     width: 40,
     minWidth: 0,
+    ...TABULAR_NUMS,
   },
   hourInputUnit: {
     color: theme.textMuted,
     fontSize: 12,
     marginLeft: 4,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   presetsRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 8,
-    marginTop: 10,
+    marginTop: 12,
   },
   presetChip: {
     backgroundColor: theme.surfaceLight,
+    borderWidth: 1,
+    borderColor: theme.border,
     paddingVertical: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     borderRadius: 8,
   },
   presetChipActive: {
     backgroundColor: theme.overtime,
+    borderColor: theme.overtime,
   },
   presetChipText: {
     color: theme.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
+    ...TABULAR_NUMS,
   },
   presetChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '800',
   },
   overtimeTotalHint: {
     textAlign: 'center',
     color: theme.overtime,
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
     marginTop: 8,
+    ...TABULAR_NUMS,
   },
   notesContainer: {
     marginBottom: 12,
   },
   notesLabel: {
     color: theme.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
-    marginBottom: 6,
+    fontSize: 13,
+    fontWeight: '500',
+    marginBottom: 8,
   },
   notesInput: {
     backgroundColor: theme.surfaceCard,
     borderWidth: 1,
     borderColor: theme.border,
-    borderRadius: 12,
+    borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     color: theme.text,
-    fontSize: 13,
+    fontSize: 14,
   },
   daySummaryBox: {
     flexDirection: 'row',
@@ -796,40 +796,42 @@ const createStyles = (theme) => StyleSheet.create({
     backgroundColor: theme.primaryBg,
     borderWidth: 1,
     borderColor: theme.primary,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    marginBottom: 10,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 12,
   },
   daySummaryLabel: {
     color: theme.text,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '500',
   },
   daySummaryAmount: {
     color: theme.primaryText,
     fontSize: 16,
-    fontWeight: '900',
+    fontWeight: '600',
+    ...TABULAR_NUMS,
   },
   sheetFooter: {
     flexDirection: 'row',
     paddingHorizontal: 16,
-    paddingTop: 10,
+    paddingTop: 12,
     gap: 12,
   },
   clearBtn: {
     flex: 1,
     backgroundColor: theme.surfaceLight,
-    paddingVertical: 14,
-    borderRadius: 14,
+    height: 44,
+    borderRadius: 10,
+    justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: theme.border,
   },
   clearBtnText: {
     color: theme.textSecondary,
-    fontWeight: '700',
-    fontSize: 13,
+    fontWeight: '500',
+    fontSize: 14,
   },
   saveBtn: {
     flex: 2,
@@ -837,18 +839,13 @@ const createStyles = (theme) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 14,
-    borderRadius: 14,
-    gap: 6,
-    shadowColor: theme.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
+    height: 44,
+    borderRadius: 10,
+    gap: 8,
   },
   saveBtnText: {
     color: '#FFFFFF',
-    fontWeight: '800',
+    fontWeight: '600',
     fontSize: 14,
   },
 });

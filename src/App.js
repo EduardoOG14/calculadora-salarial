@@ -226,18 +226,18 @@ export default function App() {
     handleSwitchTab('calculator');
   };
 
-  const isLightHeader = activeTab === 'stats' && !isDark;
-  const statusBarBg = activeTab === 'stats' ? theme.surface : '#1B034D';
+  const isLightHeader = !isDark;
+  const statusBarBg = theme.headerBg;
 
   if (loading) {
     return (
       <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <StatusBar barStyle="light-content" backgroundColor="#1B034D" />
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
         <View style={[styles.loadingIconCircle, { backgroundColor: theme.primaryBg }]}>
           <ActivityIndicator size="large" color={theme.primaryText} />
         </View>
         <Text style={[styles.loadingText, { color: theme.textSecondary }]}>
-          Cargando Calculadora Salarial...
+          Cargando Calculadora Salarial
         </Text>
       </View>
     );
@@ -332,12 +332,12 @@ export default function App() {
         )}
       </View>
 
-      {/* Barra de Navegación Curva con Botón Flotante Púrpura Central (Exacto a Figma) */}
+      {/* Barra de Navegación Curva con Botón Central WhatsApp */}
       <FigmaBottomNav
         activeTab={activeTab}
         onSwitchTab={handleSwitchTab}
         onOpenReceipt={() => setReceiptVisible(true)}
-        topBgColor={activeTab === 'stats' ? theme.surface : theme.background}
+        topBgColor={theme.background}
         theme={theme}
       />
 
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontSize: 14,
     marginTop: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   mainContainer: {
     flex: 1,

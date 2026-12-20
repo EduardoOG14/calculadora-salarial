@@ -6,14 +6,9 @@ import {
   Modal,
   TouchableOpacity,
 } from 'react-native';
-import { COLORS, SHADOWS } from '../constants/theme';
-import { MONTH_NAMES } from '../utils/calculator';
-import {
-  FigmaHeaderGradient,
-  HeaderChevronLeftVector,
-  SpecialSparkVectorIcon,
-} from './FigmaVectors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { COLORS, SHADOWS, TABULAR_NUMS } from '../constants/theme';
+import { MONTH_NAMES } from '../utils/calculator';
 
 export default function SpecialPayModal({
   visible,
@@ -86,36 +81,50 @@ export default function SpecialPayModal({
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View style={[styles.container, { backgroundColor: theme.surface }]}>
-        <View style={styles.heroHeader}>
-          <FigmaHeaderGradient height={160} />
-          <View style={styles.headerNavRow}>
-            <TouchableOpacity style={styles.circleHeaderBtn} onPress={onClose} activeOpacity={0.75}>
-              <HeaderChevronLeftVector size={18} color="#FFFFFF" />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle}>{specialPayName}</Text>
-            <View style={{ width: 40 }} />
-          </View>
+      <View style={[styles.container, { backgroundColor: theme.background }]}>
+        {/* Encabezado compacto */}
+        <View
+          style={[
+            styles.topBar,
+            { backgroundColor: theme.headerBg, borderBottomColor: theme.border },
+          ]}
+        >
+          <TouchableOpacity
+            style={[
+              styles.iconHeaderBtn,
+              { backgroundColor: theme.headerBtnBg, borderColor: theme.headerBtnBorder },
+            ]}
+            onPress={onClose}
+            activeOpacity={0.75}
+          >
+            <MaterialCommunityIcons name="chevron-left" size={20} color={theme.headerText} />
+          </TouchableOpacity>
+
+          <Text style={[styles.headerTitle, { color: theme.headerText }]}>{specialPayName}</Text>
+
+          <View style={{ width: 36 }} />
         </View>
 
-        <View style={[styles.whiteSheet, { backgroundColor: theme.surface }]}>
+        <View style={styles.body}>
           <View
             style={[
               styles.dateInfoCard,
               {
-                backgroundColor: theme.isDark ? theme.surfaceLight : '#FFFFFF',
+                backgroundColor: theme.surfaceCard,
                 borderColor: theme.border,
               },
+              !theme.isDark && SHADOWS.card,
             ]}
           >
             <View style={styles.dateInfoLeft}>
-              <View style={[styles.sparkIconBg, { backgroundColor: theme.specialBg }]}>
-                <SpecialSparkVectorIcon size={22} color={theme.special} />
+              <View style={[styles.iconBox, { backgroundColor: theme.surfaceLight, borderColor: theme.border }]}>
+                <MaterialCommunityIcons name="cash-plus" size={18} color={theme.textSecondary} />
+                <View style={[styles.iconDot, { backgroundColor: theme.special }]} />
               </View>
               <View>
                 <Text style={[styles.dateInfoTitle, { color: theme.text }]}>{specialPayName}</Text>
                 <Text style={[styles.dateInfoSub, { color: theme.textSecondary }]}>
-                  {day} de {MONTH_NAMES[month]} {year} • Monto variable
+                  {day} de {MONTH_NAMES[month]} {year} · Monto variable
                 </Text>
               </View>
             </View>
@@ -125,7 +134,7 @@ export default function SpecialPayModal({
             <Text
               style={[
                 styles.amountDisplayText,
-                { color: amountStr ? (theme.isDark ? '#FFFFFF' : '#170636') : theme.textMuted },
+                { color: amountStr ? theme.text : theme.textMuted },
               ]}
             >
               ${amountStr || '0'}
@@ -138,16 +147,17 @@ export default function SpecialPayModal({
                 {row.map((key) => (
                   <TouchableOpacity
                     key={key}
-                    style={styles.keypadCell}
+                    style={[
+                      styles.keypadCell,
+                      { backgroundColor: theme.surfaceCard, borderColor: theme.border },
+                    ]}
                     onPress={() => handleKeyPress(key)}
                     activeOpacity={0.5}
                   >
                     {key === 'back' ? (
-                      <View style={[styles.backspaceCircle, { borderColor: theme.textSecondary }]}>
-                        <MaterialCommunityIcons name="chevron-left" size={20} color={theme.textSecondary} />
-                      </View>
+                      <MaterialCommunityIcons name="backspace-outline" size={20} color={theme.textSecondary} />
                     ) : (
-                      <Text style={[styles.keypadDigit, { color: theme.textSecondary }]}>{key}</Text>
+                      <Text style={[styles.keypadDigit, { color: theme.text }]}>{key}</Text>
                     )}
                   </TouchableOpacity>
                 ))}
@@ -158,7 +168,8 @@ export default function SpecialPayModal({
           <TouchableOpacity
             style={[
               styles.continueBtn,
-              !isValid && [styles.continueBtnDisabled, { backgroundColor: theme.surfaceLight }],
+              { backgroundColor: isValid ? theme.primary : theme.surfaceLight },
+              !isValid && { borderWidth: 1, borderColor: theme.border },
             ]}
             onPress={handleConfirm}
             disabled={!isValid}
@@ -167,10 +178,10 @@ export default function SpecialPayModal({
             <Text
               style={[
                 styles.continueBtnText,
-                !isValid && { color: theme.textMuted },
+                { color: isValid ? '#FFFFFF' : theme.textMuted },
               ]}
             >
-              Guardar Monto
+              Guardar monto
             </Text>
           </TouchableOpacity>
         </View>
@@ -183,39 +194,30 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  heroHeader: {
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 44,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  headerNavRow: {
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
   },
-  circleHeaderBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  iconHeaderBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
   },
-  whiteSheet: {
+  body: {
     flex: 1,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    marginTop: -22,
-    paddingHorizontal: 24,
-    paddingTop: 22,
+    paddingHorizontal: 16,
+    paddingTop: 16,
     paddingBottom: 24,
     justifyContent: 'space-between',
   },
@@ -224,79 +226,80 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 14,
+    borderRadius: 12,
+    padding: 12,
   },
   dateInfoLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  sparkIconBg: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+  iconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
+  },
+  iconDot: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   dateInfoTitle: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 14,
+    fontWeight: '600',
   },
   dateInfoSub: {
     fontSize: 12,
     marginTop: 2,
+    ...TABULAR_NUMS,
   },
   amountDisplayBox: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 14,
+    paddingVertical: 16,
   },
   amountDisplayText: {
-    fontSize: 42,
-    fontWeight: '800',
-    letterSpacing: -1,
+    fontSize: 40,
+    fontWeight: '600',
+    letterSpacing: -0.5,
+    ...TABULAR_NUMS,
   },
   keypadContainer: {
     gap: 8,
   },
   keypadRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 8,
   },
   keypadCell: {
     flex: 1,
-    height: 54,
+    height: 52,
+    borderRadius: 10,
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   keypadDigit: {
-    fontSize: 23,
-    fontWeight: '600',
-  },
-  backspaceCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    justifyContent: 'center',
-    alignItems: 'center',
+    fontSize: 20,
+    fontWeight: '500',
+    ...TABULAR_NUMS,
   },
   continueBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 16,
-    paddingVertical: 16,
+    borderRadius: 10,
+    height: 48,
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8,
-    ...SHADOWS.purpleGlow,
-  },
-  continueBtnDisabled: {
-    shadowOpacity: 0,
-    elevation: 0,
+    marginTop: 12,
   },
   continueBtnText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
   },
 });

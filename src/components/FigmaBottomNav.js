@@ -7,14 +7,8 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
-import Svg, { Path, Defs, LinearGradient, Stop, Circle } from 'react-native-svg';
+import Svg, { Path, Circle } from 'react-native-svg';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import {
-  TabHomeVector,
-  TabStatVector,
-  TabListVector,
-  TabProfileSettingsVector,
-} from './FigmaVectors';
 import { COLORS, SHADOWS } from '../constants/theme';
 
 export default function FigmaBottomNav({
@@ -28,18 +22,18 @@ export default function FigmaBottomNav({
   const [measuredWidth, setMeasuredWidth] = useState(0);
   const fallbackWidth = Platform.OS === 'web' ? Math.min(width, 460) : width;
   const W = Math.max(measuredWidth > 0 ? measuredWidth : fallbackWidth, 320);
-  const TOP_OFFSET = 22;
-  const BAR_HEIGHT = 78;
+  const TOP_OFFSET = 20;
+  const BAR_HEIGHT = 72;
   const TOTAL_HEIGHT = TOP_OFFSET + BAR_HEIGHT;
   const cx = W / 2;
 
   const resolvedTopBg = topBgColor || theme.background;
 
-  const notchPath = `M 0,${TOP_OFFSET + 24} Q 0,${TOP_OFFSET} 24,${TOP_OFFSET} L ${cx - 52},${TOP_OFFSET} C ${cx - 36},${TOP_OFFSET} ${cx - 32},${TOP_OFFSET + 38} ${cx},${TOP_OFFSET + 38} C ${cx + 32},${TOP_OFFSET + 38} ${cx + 36},${TOP_OFFSET} ${cx + 52},${TOP_OFFSET} L ${W - 24},${TOP_OFFSET} Q ${W},${TOP_OFFSET} ${W},${TOP_OFFSET + 24} L ${W},${TOTAL_HEIGHT} L 0,${TOTAL_HEIGHT} Z`;
+  const notchPath = `M 0,${TOP_OFFSET + 20} Q 0,${TOP_OFFSET} 20,${TOP_OFFSET} L ${cx - 48},${TOP_OFFSET} C ${cx - 34},${TOP_OFFSET} ${cx - 30},${TOP_OFFSET + 36} ${cx},${TOP_OFFSET + 36} C ${cx + 30},${TOP_OFFSET + 36} ${cx + 34},${TOP_OFFSET} ${cx + 48},${TOP_OFFSET} L ${W - 20},${TOP_OFFSET} Q ${W},${TOP_OFFSET} ${W},${TOP_OFFSET + 20} L ${W},${TOTAL_HEIGHT} L 0,${TOTAL_HEIGHT} Z`;
 
-  const topBorderPath = `M 0,${TOP_OFFSET + 24} Q 0,${TOP_OFFSET} 24,${TOP_OFFSET} L ${cx - 52},${TOP_OFFSET} C ${cx - 36},${TOP_OFFSET} ${cx - 32},${TOP_OFFSET + 38} ${cx},${TOP_OFFSET + 38} C ${cx + 32},${TOP_OFFSET + 38} ${cx + 36},${TOP_OFFSET} ${cx + 52},${TOP_OFFSET} L ${W - 24},${TOP_OFFSET} Q ${W},${TOP_OFFSET} ${W},${TOP_OFFSET + 24}`;
+  const topBorderPath = `M 0,${TOP_OFFSET + 20} Q 0,${TOP_OFFSET} 20,${TOP_OFFSET} L ${cx - 48},${TOP_OFFSET} C ${cx - 34},${TOP_OFFSET} ${cx - 30},${TOP_OFFSET + 36} ${cx},${TOP_OFFSET + 36} C ${cx + 30},${TOP_OFFSET + 36} ${cx + 34},${TOP_OFFSET} ${cx + 48},${TOP_OFFSET} L ${W - 20},${TOP_OFFSET} Q ${W},${TOP_OFFSET} ${W},${TOP_OFFSET + 20}`;
 
-  const activeColor = theme.primaryText || theme.primary;
+  const activeColor = theme.primaryText;
   const inactiveColor = theme.textMuted;
 
   return (
@@ -53,54 +47,49 @@ export default function FigmaBottomNav({
       }}
     >
       <View
-        style={[styles.topBackdrop, { height: TOP_OFFSET + 26, backgroundColor: resolvedTopBg }]}
+        style={[styles.topBackdrop, { height: TOP_OFFSET + 24, backgroundColor: resolvedTopBg }]}
         pointerEvents="none"
       />
 
       <View style={[styles.svgContainer, { width: W, height: TOTAL_HEIGHT }]} pointerEvents="none">
         <Svg width={W} height={TOTAL_HEIGHT} viewBox={`0 0 ${W} ${TOTAL_HEIGHT}`}>
           <Path d={notchPath} fill={theme.surface} />
-          <Path d={topBorderPath} fill="none" stroke={theme.border} strokeWidth="1.2" />
+          <Path d={topBorderPath} fill="none" stroke={theme.border} strokeWidth="1" />
         </Svg>
       </View>
 
-      {/* Botón Flotante Circular Púrpura Central */}
+      {/* Botón Central Sólido Sobrio para Comprobante / WhatsApp */}
       <TouchableOpacity
-        style={[styles.centerFabBtn, { left: cx - 31 }]}
+        style={[
+          styles.centerFabBtn,
+          { left: cx - 28, backgroundColor: theme.primary },
+          !theme.isDark && SHADOWS.floating,
+          theme.isDark && { borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.16)' },
+        ]}
         onPress={onOpenReceipt}
-        activeOpacity={0.85}
+        activeOpacity={0.8}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
-        <Svg width={62} height={62} viewBox="0 0 62 62" style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Defs>
-            <LinearGradient id="fabGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <Stop offset="0%" stopColor="#6514EA" />
-              <Stop offset="100%" stopColor="#8E38FF" />
-            </LinearGradient>
-          </Defs>
-          <Circle cx="31" cy="31" r="31" fill="url(#fabGrad)" />
-        </Svg>
-        <MaterialCommunityIcons name="whatsapp" size={30} color="#FFFFFF" />
+        <MaterialCommunityIcons name="whatsapp" size={24} color="#FFFFFF" />
       </TouchableOpacity>
 
-      {/* 4 Pestañas vectoriales */}
+      {/* 4 Pestañas con iconografía unificada */}
       <View style={[styles.tabsRow, { top: TOP_OFFSET, height: BAR_HEIGHT }]}>
         <TouchableOpacity
           style={styles.tabSlot}
           onPress={() => onSwitchTab('calculator')}
           activeOpacity={0.7}
         >
-          <TabHomeVector
-            active={activeTab === 'calculator'}
-            size={26}
-            activeColor={activeColor}
-            inactiveColor={inactiveColor}
+          <MaterialCommunityIcons
+            name={activeTab === 'calculator' ? 'home-variant' : 'home-variant-outline'}
+            size={20}
+            color={activeTab === 'calculator' ? activeColor : inactiveColor}
           />
           <Text
             style={[
               styles.tabLabel,
               { color: inactiveColor },
-              activeTab === 'calculator' && { color: activeColor, fontWeight: '800' },
+              activeTab === 'calculator' && { color: activeColor, fontWeight: '600' },
             ]}
           >
             Inicio
@@ -112,17 +101,16 @@ export default function FigmaBottomNav({
           onPress={() => onSwitchTab('stats')}
           activeOpacity={0.7}
         >
-          <TabStatVector
-            active={activeTab === 'stats'}
-            size={26}
-            activeColor={activeColor}
-            inactiveColor={inactiveColor}
+          <MaterialCommunityIcons
+            name={activeTab === 'stats' ? 'chart-arc' : 'chart-donut'}
+            size={20}
+            color={activeTab === 'stats' ? activeColor : inactiveColor}
           />
           <Text
             style={[
               styles.tabLabel,
               { color: inactiveColor },
-              activeTab === 'stats' && { color: activeColor, fontWeight: '800' },
+              activeTab === 'stats' && { color: activeColor, fontWeight: '600' },
             ]}
           >
             Resumen
@@ -136,17 +124,16 @@ export default function FigmaBottomNav({
           onPress={() => onSwitchTab('records')}
           activeOpacity={0.7}
         >
-          <TabListVector
-            active={activeTab === 'records'}
-            size={26}
-            activeColor={activeColor}
-            inactiveColor={inactiveColor}
+          <MaterialCommunityIcons
+            name={activeTab === 'records' ? 'calendar-check' : 'calendar-check-outline'}
+            size={20}
+            color={activeTab === 'records' ? activeColor : inactiveColor}
           />
           <Text
             style={[
               styles.tabLabel,
               { color: inactiveColor },
-              activeTab === 'records' && { color: activeColor, fontWeight: '800' },
+              activeTab === 'records' && { color: activeColor, fontWeight: '600' },
             ]}
           >
             Días
@@ -158,17 +145,16 @@ export default function FigmaBottomNav({
           onPress={() => onSwitchTab('settings')}
           activeOpacity={0.7}
         >
-          <TabProfileSettingsVector
-            active={activeTab === 'settings'}
-            size={26}
-            activeColor={activeColor}
-            inactiveColor={inactiveColor}
+          <MaterialCommunityIcons
+            name={activeTab === 'settings' ? 'cog' : 'cog-outline'}
+            size={20}
+            color={activeTab === 'settings' ? activeColor : inactiveColor}
           />
           <Text
             style={[
               styles.tabLabel,
               { color: inactiveColor },
-              activeTab === 'settings' && { color: activeColor, fontWeight: '800' },
+              activeTab === 'settings' && { color: activeColor, fontWeight: '600' },
             ]}
           >
             Ajustes
@@ -181,8 +167,8 @@ export default function FigmaBottomNav({
 
 const styles = StyleSheet.create({
   wrapper: {
+    width: '100%',
     position: 'relative',
-    paddingBottom: Platform.OS === 'ios' ? 14 : 0,
   },
   topBackdrop: {
     position: 'absolute',
@@ -197,15 +183,13 @@ const styles = StyleSheet.create({
   },
   centerFabBtn: {
     position: 'absolute',
-    top: 0,
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    top: 4,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 30,
-    elevation: 8,
-    ...SHADOWS.purpleGlow,
+    zIndex: 10,
   },
   tabsRow: {
     position: 'absolute',
@@ -213,23 +197,21 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 8,
-    paddingBottom: 6,
-    zIndex: 20,
   },
   tabSlot: {
     flex: 1,
     height: '100%',
-    alignItems: 'center',
     justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 4,
   },
   centerSpacer: {
-    width: 82,
+    width: 68,
   },
   tabLabel: {
-    fontSize: 11.5,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '500',
     marginTop: 4,
   },
 });

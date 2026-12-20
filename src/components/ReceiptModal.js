@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { COLORS, SHADOWS, TABULAR_NUMS } from '../constants/theme';
 import {
   MONTH_NAMES,
   calculateSalary,
@@ -16,14 +17,6 @@ import {
   generateShareText,
 } from '../utils/calculator';
 import { shareSalaryText } from '../utils/platformActions';
-import {
-  FigmaHeaderGradient,
-  ReceiptSuccessCheckVector,
-  HeaderChevronLeftVector,
-  HeaderShareVector,
-  WalletDuotoneIcon,
-} from './FigmaVectors';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function ReceiptModal({
   visible,
@@ -45,7 +38,7 @@ export default function ReceiptModal({
   const handleShareWhatsApp = async () => {
     try {
       const text = generateShareText(calculation, settings, year, month, bcvRate);
-      await shareSalaryText(text, `Comprobante Salarial - ${MONTH_NAMES[month]} ${year}`);
+      await shareSalaryText(text, `Comprobante salarial - ${MONTH_NAMES[month]} ${year}`);
     } catch (e) {
       console.log('Error compartiendo comprobante:', e);
     }
@@ -59,24 +52,36 @@ export default function ReceiptModal({
       onRequestClose={onClose}
     >
       <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <View style={styles.heroHeader}>
-          <FigmaHeaderGradient height={210} />
+        {/* Encabezado compacto */}
+        <View
+          style={[
+            styles.topBar,
+            { backgroundColor: theme.headerBg, borderBottomColor: theme.border },
+          ]}
+        >
+          <TouchableOpacity
+            style={[
+              styles.iconHeaderBtn,
+              { backgroundColor: theme.headerBtnBg, borderColor: theme.headerBtnBorder },
+            ]}
+            onPress={onClose}
+            activeOpacity={0.75}
+          >
+            <MaterialCommunityIcons name="chevron-left" size={20} color={theme.headerText} />
+          </TouchableOpacity>
 
-          <View style={styles.headerNavRow}>
-            <TouchableOpacity style={styles.circleHeaderBtn} onPress={onClose} activeOpacity={0.75}>
-              <HeaderChevronLeftVector size={18} color="#FFFFFF" />
-            </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: theme.headerText }]}>Comprobante</Text>
 
-            <Text style={styles.headerTitle}>Comprobante</Text>
-
-            <TouchableOpacity
-              style={styles.circleHeaderBtn}
-              onPress={handleShareWhatsApp}
-              activeOpacity={0.75}
-            >
-              <HeaderShareVector size={18} color="#FFFFFF" />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={[
+              styles.iconHeaderBtn,
+              { backgroundColor: theme.headerBtnBg, borderColor: theme.headerBtnBorder },
+            ]}
+            onPress={handleShareWhatsApp}
+            activeOpacity={0.75}
+          >
+            <MaterialCommunityIcons name="export-variant" size={18} color={theme.headerText} />
+          </TouchableOpacity>
         </View>
 
         <ScrollView
@@ -88,15 +93,17 @@ export default function ReceiptModal({
             style={[
               styles.receiptCard,
               {
-                backgroundColor: theme.surface,
+                backgroundColor: theme.surfaceCard,
                 borderColor: theme.border,
-                borderWidth: theme.isDark ? 1 : 0,
               },
+              !theme.isDark && SHADOWS.card,
             ]}
           >
             <View style={styles.receiptTopSection}>
-              <ReceiptSuccessCheckVector size={70} haloColor={theme.successHalo} />
-              <Text style={[styles.successTitle, { color: theme.text }]}>¡Cálculo Listo!</Text>
+              <View style={[styles.checkBadge, { backgroundColor: theme.successBg }]}>
+                <MaterialCommunityIcons name="check" size={22} color={theme.success} />
+              </View>
+              <Text style={[styles.successTitle, { color: theme.text }]}>Cálculo listo</Text>
               <Text style={[styles.successSub, { color: theme.textSecondary }]}>
                 Resumen salarial de {MONTH_NAMES[month]} {year}
               </Text>
@@ -106,7 +113,7 @@ export default function ReceiptModal({
 
             <View style={styles.receiptBody}>
               <View style={styles.kvRow}>
-                <Text style={[styles.kvLabel, { color: theme.textSecondary }]}>Total del Mes</Text>
+                <Text style={[styles.kvLabel, { color: theme.textSecondary }]}>Total del mes</Text>
                 <Text style={[styles.kvValueBig, { color: theme.text }]}>
                   {formatUSD(calculation.grandTotal)}
                 </Text>
@@ -122,13 +129,8 @@ export default function ReceiptModal({
                 ]}
               >
                 <View style={styles.innerCutsLeft}>
-                  <View style={[styles.innerIconBg, { backgroundColor: theme.primaryBg }]}>
-                    <WalletDuotoneIcon
-                      size={22}
-                      color={theme.primaryText}
-                      fillTint={theme.duotoneFill}
-                      badgeBg={theme.surface}
-                    />
+                  <View style={[styles.innerIconBg, { backgroundColor: theme.surfaceCard, borderColor: theme.border }]}>
+                    <MaterialCommunityIcons name="wallet-outline" size={18} color={theme.textSecondary} />
                   </View>
                   <View>
                     <Text style={[styles.innerCutName, { color: theme.text }]}>
@@ -152,7 +154,7 @@ export default function ReceiptModal({
               <View style={styles.kvRow}>
                 <Text style={[styles.kvLabel, { color: theme.textSecondary }]}>Días trabajados</Text>
                 <Text style={[styles.kvValue, { color: theme.text }]}>
-                  {calculation.dailyBreakdown.length} día(s)
+                  {calculation.dailyBreakdown.length} {calculation.dailyBreakdown.length === 1 ? 'día' : 'días'}
                 </Text>
               </View>
 
@@ -175,7 +177,7 @@ export default function ReceiptModal({
               onPress={() => setShowDetail(!showDetail)}
               activeOpacity={0.75}
             >
-              <Text style={[styles.seeDetailText, { color: theme.text }]}>Ver Detalle</Text>
+              <Text style={[styles.seeDetailText, { color: theme.text }]}>Ver detalle</Text>
               <MaterialCommunityIcons
                 name={showDetail ? 'chevron-up' : 'chevron-down'}
                 size={18}
@@ -246,13 +248,18 @@ export default function ReceiptModal({
           </View>
         </ScrollView>
 
-        <View style={[styles.bottomCtaBar, { backgroundColor: theme.background }]}>
+        <View
+          style={[
+            styles.bottomCtaBar,
+            { backgroundColor: theme.background, borderTopColor: theme.border },
+          ]}
+        >
           <TouchableOpacity
-            style={styles.primaryDoneBtn}
+            style={[styles.primaryDoneBtn, { backgroundColor: theme.primary }]}
             onPress={handleShareWhatsApp}
             activeOpacity={0.85}
           >
-            <MaterialCommunityIcons name="whatsapp" size={20} color="#FFFFFF" />
+            <MaterialCommunityIcons name="whatsapp" size={18} color="#FFFFFF" />
             <Text style={styles.primaryDoneText}>Enviar por WhatsApp</Text>
           </TouchableOpacity>
         </View>
@@ -265,55 +272,54 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  heroHeader: {
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 92,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  headerNavRow: {
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
   },
-  circleHeaderBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  iconHeaderBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
   },
   bodyScroll: {
     flex: 1,
-    marginTop: -66,
   },
   bodyContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 24,
+    padding: 16,
   },
   receiptCard: {
-    borderRadius: 22,
+    borderRadius: 16,
+    borderWidth: 1,
     overflow: 'hidden',
-    ...SHADOWS.floating,
   },
   receiptTopSection: {
     alignItems: 'center',
-    paddingTop: 28,
+    paddingTop: 24,
     paddingBottom: 20,
     paddingHorizontal: 20,
   },
+  checkBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   successTitle: {
-    fontSize: 19,
-    fontWeight: '800',
-    marginTop: 14,
+    fontSize: 18,
+    fontWeight: '600',
+    marginTop: 12,
   },
   successSub: {
     fontSize: 13,
@@ -322,11 +328,11 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    marginHorizontal: 20,
+    marginHorizontal: 16,
   },
   receiptBody: {
-    padding: 20,
-    gap: 14,
+    padding: 16,
+    gap: 12,
   },
   kvRow: {
     flexDirection: 'row',
@@ -335,97 +341,103 @@ const styles = StyleSheet.create({
   },
   kvLabel: {
     fontSize: 13,
-    fontWeight: '500',
+    fontWeight: '400',
   },
   kvValueBig: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '600',
+    ...TABULAR_NUMS,
   },
   kvValue: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
+    ...TABULAR_NUMS,
   },
   innerCutsBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 12,
     padding: 12,
   },
   innerCutsLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   innerIconBg: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   innerCutName: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
+    ...TABULAR_NUMS,
   },
   innerCutSub: {
     fontSize: 12,
     marginTop: 2,
+    ...TABULAR_NUMS,
   },
   innerPercentBadge: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '500',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 6,
+    ...TABULAR_NUMS,
   },
   seeDetailFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderTopWidth: 1,
   },
   seeDetailText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   expandedDetails: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingBottom: 16,
-    gap: 6,
+    gap: 8,
   },
   detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   detailLabel: {
-    fontSize: 12,
+    fontSize: 13,
   },
   detailVal: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '500',
+    ...TABULAR_NUMS,
   },
   bottomCtaBar: {
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 22,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 20,
+    borderTopWidth: 1,
   },
   primaryDoneBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 16,
-    paddingVertical: 16,
+    borderRadius: 10,
+    height: 48,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
-    ...SHADOWS.purpleGlow,
   },
   primaryDoneText: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '600',
     color: '#FFFFFF',
   },
 });

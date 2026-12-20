@@ -1,160 +1,149 @@
 export const LIGHT_COLORS = {
   isDark: false,
 
-  // Fondos claros estilo E-Wallet Figma
-  background: '#F6F7FB',
+  // Rampa neutra grafito (tokens unslop)
+  background: '#FAFAFA',
   surface: '#FFFFFF',
   surfaceCard: '#FFFFFF',
-  surfaceLight: '#F1F2F8',
-  border: '#E8E8F2',
-  borderLight: '#DCDCE8',
+  surfaceLight: '#F4F4F5',
+  border: 'rgba(23, 23, 23, 0.08)',
+  borderLight: 'rgba(23, 23, 23, 0.14)',
 
-  // Identidad Royal Indigo & Electric Purple (Figma E-Wallet)
-  brandDeep: '#240B52',
-  brandMid: '#4B16B8',
-  brandMidnight: '#1E123A',
+  // Encabezado compacto sobrio
+  headerBg: '#FFFFFF',
+  headerText: '#171717',
+  headerSubText: '#525252',
+  headerBtnBg: '#F4F4F5',
+  headerBtnBorder: 'rgba(23, 23, 23, 0.10)',
 
-  primary: '#741CF5',
-  primaryText: '#7028F5',
-  primaryLight: '#8B3DFF',
-  primaryDark: '#5417C8',
-  primaryBg: '#F3EEFF',
-  duotoneFill: '#EDE2FF',
+  // Acento único sobrio
+  primary: '#3B28CC',
+  primaryText: '#3120A8',
+  primaryBg: '#EEF0FF',
 
-  indigo: '#5417C8',
-  indigoLight: '#7028F5',
-  indigoBg: '#EEE9FE',
+  // Roles de texto (solo 3)
+  text: '#171717',
+  textSecondary: '#525252',
+  textMuted: '#737373',
 
-  // Colores de etiquetas y mosaicos
-  guardia: '#1D54E8',
-  guardiaDark: '#0369A1',
-  guardiaBg: '#D6E6FF',
+  // Categorías y semántica (reservadas para puntos, calendario y gráfico)
+  guardia: '#2563EB',
+  guardiaDark: '#1D4ED8',
+  guardiaBg: '#EFF6FF',
 
-  guardiaCompleta: '#6D12EB',
-  guardiaCompletaDark: '#5417C8',
-  guardiaCompletaBg: '#E5D4FF',
+  guardiaCompleta: '#4F46E5',
+  guardiaCompletaDark: '#3730A3',
+  guardiaCompletaBg: '#EEF2FF',
 
-  overtime: '#D97706',
-  overtimeDark: '#B45309',
-  overtimeBg: '#FDE8C4',
+  overtime: '#B45309',
+  overtimeDark: '#92400E',
+  overtimeBg: '#FEF3C7',
 
-  weekend: '#D91FA6',
-  weekendDark: '#BE185D',
-  weekendBg: '#FAD4EE',
+  weekend: '#BE185D',
+  weekendDark: '#9D174D',
+  weekendBg: '#FDF2F8',
 
-  special: '#E03125',
-  specialDark: '#C2410C',
-  specialBg: '#FFDAD6',
+  special: '#DC2626',
+  specialDark: '#B91C1C',
+  specialBg: '#FEF2F2',
 
-  // Celdas del calendario (Modo Claro)
-  calDefaultBg: '#F6F6FB',
-  calDefaultBorder: '#FFFFFF',
-  calWeekendBg: '#FCECF6',
-  calWeekendBorder: '#FFFFFF',
-  calGuardBg: '#D6E6FF',
-  calGuardBorder: '#2E66F5',
-  calFullGuardBg: '#E5D4FF',
-  calFullGuardBorder: '#7A1CF7',
-  calSpecialBg: '#FFDAD6',
-  calSpecialBorder: '#F04438',
-  calWeekendMarkBg: '#FAD4EE',
-  calWeekendMarkBorder: '#EC38BC',
-  calOvertimeBg: '#FDE8C4',
-  calOvertimeBorder: '#D97706',
+  success: '#16A34A',
+  successBg: '#F0FDF4',
+  successHalo: '#DCFCE7',
 
-  // Textos
-  text: '#181826',
-  textSecondary: '#6A6D7E',
-  textMuted: '#8D90A0',
-  textOnDark: '#FFFFFF',
-  textOnDarkMuted: 'rgba(255, 255, 255, 0.76)',
+  danger: '#DC2626',
+  dangerBg: '#FEF2F2',
+  whatsapp: '#15803D',
 
-  // Estados
-  danger: '#EF4444',
-  dangerBg: '#FEE2E2',
-  success: '#18C97E',
-  successBg: '#E7FAF2',
-  successHalo: '#E3F9EF',
-  whatsapp: '#16A34A',
+  // Celdas del calendario
+  calDefaultBg: '#FFFFFF',
+  calDefaultBorder: 'rgba(23, 23, 23, 0.08)',
+  calWeekendBg: '#F4F4F5',
+  calWeekendBorder: 'rgba(23, 23, 23, 0.08)',
+  calGuardBg: '#EFF6FF',
+  calGuardBorder: 'rgba(37, 99, 235, 0.36)',
+  calFullGuardBg: '#EEF2FF',
+  calFullGuardBorder: 'rgba(79, 70, 229, 0.38)',
+  calSpecialBg: '#FEF2F2',
+  calSpecialBorder: 'rgba(220, 38, 38, 0.36)',
+  calWeekendMarkBg: '#FDF2F8',
+  calWeekendMarkBorder: 'rgba(190, 24, 93, 0.36)',
+  calOvertimeBg: '#FFFBEB',
+  calOvertimeBorder: 'rgba(180, 83, 9, 0.36)',
 };
 
 export const DARK_COLORS = {
   isDark: true,
 
-  // Fondos oscuros profundos acorde a la paleta índigo/púrpura de Figma
-  background: '#0C0A18',
-  surface: '#16132B',
-  surfaceCard: '#16132B',
-  surfaceLight: '#221D42',
-  border: '#2D2754',
-  borderLight: '#3D3570',
+  // Identidad índigo/púrpura Figma serena, sin brillos ni degradados
+  background: '#0F0D1A',
+  surface: '#161326',
+  surfaceCard: '#1C1830',
+  surfaceLight: '#252040',
+  border: 'rgba(238, 240, 245, 0.09)',
+  borderLight: 'rgba(238, 240, 245, 0.16)',
 
-  brandDeep: '#1B034D',
-  brandMid: '#3D099E',
-  brandMidnight: '#170636',
+  // Encabezado compacto índigo
+  headerBg: '#161326',
+  headerText: '#EEF0F5',
+  headerSubText: '#A8A4BE',
+  headerBtnBg: '#252040',
+  headerBtnBorder: 'rgba(238, 240, 245, 0.12)',
 
-  primary: '#741CF5',         // Botones sólidos con texto blanco
-  primaryText: '#B28AFF',     // Texto, enlaces e íconos púrpuras con alto contraste sobre oscuro
-  primaryLight: '#C5A6FF',
-  primaryDark: '#5417C8',
-  primaryBg: '#2A1F52',
-  duotoneFill: '#2E2159',
+  // Acento único Figma sobrio
+  primary: '#7C3AED',
+  primaryText: '#C4B5FD',
+  primaryBg: 'rgba(124, 58, 237, 0.16)',
 
-  indigo: '#8B4DFF',
-  indigoLight: '#B28AFF',
-  indigoBg: '#271E4D',
+  // Roles de texto (solo 3)
+  text: '#EEF0F5',
+  textSecondary: '#A8A4BE',
+  textMuted: '#7E7999',
 
-  // Tonos de alta legibilidad sobre fondos oscuros
-  guardia: '#7AA8FF',
+  // Categorías y semántica
+  guardia: '#60A5FA',
   guardiaDark: '#3B82F6',
-  guardiaBg: 'rgba(46, 102, 245, 0.28)',
+  guardiaBg: 'rgba(96, 165, 250, 0.14)',
 
-  guardiaCompleta: '#C4A2FF',
-  guardiaCompletaDark: '#8B4DFF',
-  guardiaCompletaBg: 'rgba(139, 77, 255, 0.30)',
+  guardiaCompleta: '#A78BFA',
+  guardiaCompletaDark: '#8B5CF6',
+  guardiaCompletaBg: 'rgba(167, 139, 250, 0.16)',
 
-  overtime: '#FCD34D',
+  overtime: '#FBBF24',
   overtimeDark: '#D97706',
-  overtimeBg: 'rgba(253, 176, 34, 0.25)',
+  overtimeBg: 'rgba(251, 191, 36, 0.14)',
 
-  weekend: '#FF8AE0',
+  weekend: '#F472B6',
   weekendDark: '#EC4899',
-  weekendBg: 'rgba(236, 56, 188, 0.28)',
+  weekendBg: 'rgba(244, 114, 182, 0.14)',
 
-  special: '#FF857D',
+  special: '#F87171',
   specialDark: '#EF4444',
-  specialBg: 'rgba(240, 68, 56, 0.28)',
+  specialBg: 'rgba(248, 113, 113, 0.14)',
 
-  // Celdas del calendario (Modo Oscuro)
-  calDefaultBg: '#1E1A36',
-  calDefaultBorder: '#2C264D',
-  calWeekendBg: '#281834',
-  calWeekendBorder: '#3C234E',
-  calGuardBg: 'rgba(46, 102, 245, 0.28)',
-  calGuardBorder: '#5B8DEF',
-  calFullGuardBg: 'rgba(139, 77, 255, 0.32)',
-  calFullGuardBorder: '#A97BFF',
-  calSpecialBg: 'rgba(240, 68, 56, 0.28)',
-  calSpecialBorder: '#FF6B61',
-  calWeekendMarkBg: 'rgba(236, 56, 188, 0.28)',
-  calWeekendMarkBorder: '#F472D0',
-  calOvertimeBg: 'rgba(253, 176, 34, 0.26)',
-  calOvertimeBorder: '#FBBF24',
+  success: '#4CC38A',
+  successBg: 'rgba(76, 195, 138, 0.14)',
+  successHalo: 'rgba(76, 195, 138, 0.22)',
 
-  // Textos claros con alto contraste
-  text: '#F8F8FC',
-  textSecondary: '#B8B8D0',
-  textMuted: '#8E8EA8',
-  textOnDark: '#FFFFFF',
-  textOnDarkMuted: 'rgba(255, 255, 255, 0.76)',
-
-  // Estados
-  danger: '#F87171',
-  dangerBg: 'rgba(239, 68, 68, 0.22)',
-  success: '#2AD189',
-  successBg: 'rgba(42, 209, 137, 0.18)',
-  successHalo: '#153A2F',
+  danger: '#E5484D',
+  dangerBg: 'rgba(229, 72, 77, 0.14)',
   whatsapp: '#16A34A',
+
+  // Celdas del calendario
+  calDefaultBg: '#18142C',
+  calDefaultBorder: 'rgba(238, 240, 245, 0.08)',
+  calWeekendBg: '#131022',
+  calWeekendBorder: 'rgba(238, 240, 245, 0.06)',
+  calGuardBg: 'rgba(96, 165, 250, 0.16)',
+  calGuardBorder: 'rgba(96, 165, 250, 0.45)',
+  calFullGuardBg: 'rgba(167, 139, 250, 0.18)',
+  calFullGuardBorder: 'rgba(167, 139, 250, 0.48)',
+  calSpecialBg: 'rgba(248, 113, 113, 0.16)',
+  calSpecialBorder: 'rgba(248, 113, 113, 0.45)',
+  calWeekendMarkBg: 'rgba(244, 114, 182, 0.16)',
+  calWeekendMarkBorder: 'rgba(244, 114, 182, 0.45)',
+  calOvertimeBg: 'rgba(251, 191, 36, 0.14)',
+  calOvertimeBorder: 'rgba(251, 191, 36, 0.45)',
 };
 
 export function getThemeColors(isDark) {
@@ -163,27 +152,24 @@ export function getThemeColors(isDark) {
 
 export const COLORS = LIGHT_COLORS;
 
+export const TABULAR_NUMS = {
+  fontVariant: ['tabular-nums'],
+};
+
 export const SHADOWS = {
   card: {
-    shadowColor: '#1E123A',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    elevation: 4,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 1,
   },
   floating: {
-    shadowColor: '#240B52',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.12,
-    shadowRadius: 18,
-    elevation: 8,
-  },
-  purpleGlow: {
-    shadowColor: '#7028F5',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.28,
+    shadowOpacity: 0.07,
     shadowRadius: 12,
-    elevation: 6,
+    elevation: 3,
   },
 };
 

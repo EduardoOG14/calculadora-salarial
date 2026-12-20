@@ -18,11 +18,11 @@
       "done": true
     },
     {
-      "title": "Rediseño E-Wallet con calendario de pinceles y modales rápidos",
+      "title": "Calendario interactivo de 1 toque y modales rápidos por turno",
       "done": true
     },
     {
-      "title": "Modo oscuro completo y auditoría de contraste en pantallas y modales",
+      "title": "Modo oscuro índigo y modo claro grafito sobrio con contraste verificado",
       "done": true
     },
     {
@@ -30,16 +30,16 @@
       "done": true
     },
     {
-      "title": "Release Android v1.5.2 (APK) y despliegue Web PWA en GitHub Pages",
+      "title": "Rediseño Unslop v1.6.0, despliegue Web PWA en GitHub Pages y APK Android",
       "done": true
     }
   ],
   "latest_highlights": [
-    "Release v1.5.2 publicada en GitHub con CalculadoraSalarial.apk compilado.",
-    "Versión Web PWA para iPhone Safari desplegada en GitHub Pages con manifest y Service Worker.",
-    "Medidor semicircular segmentado SVG con vista 2x y anti-aliasing geometricPrecision al expandir meses.",
-    "Botón central flotante con ícono de WhatsApp y compartir multiplataforma.",
-    "Ajustes responsivos y precarga de fuentes vectoriales para navegadores móviles."
+    "Rediseño completo con la skill unslop: encabezados compactos, rampa grafito en modo claro e identidad índigo serena en modo oscuro.",
+    "Tipografía financiera unificada (pesos 400-600, tipo oración y tabular-nums) y escala estricta de 4px sin degradados ni brillos decorativos.",
+    "Iconografía unificada con MaterialCommunityIcons y puntos de categoría en calendario, listas y ajustes.",
+    "Release Android v1.6.0 publicada con CalculadoraSalarial.apk.",
+    "Web PWA para iPhone Safari sincronizada en GitHub Pages."
   ],
   "agents_involved": [
     "Antigravity Agent",
